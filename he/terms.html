@@ -143,7 +143,7 @@
   <!-- Hebrew -->
   <div class="he-content">
   <h1>תנאי שימוש</h1>
-  <p class="subtitle">מי-קום (Napigation) &nbsp;·&nbsp; עדכון אחרון: 9 בנובמבר 2026</p>
+  <p class="subtitle">מי-קום (Napigation) &nbsp;·&nbsp; עדכון אחרון: 21 בנובמבר 2026</p>
 
   <h2>1. קבלת התנאים</h2>
   <p>ברוכים הבאים ל<strong>מי-קום</strong>. על ידי גישה לאפליקציה או שימוש בה, אתם מסכימים להיות מחויבים לתנאי שימוש אלו. אם אינכם מסכימים לתנאים אלה, אנא הימנעו משימוש באפליקציה.</p>
@@ -182,15 +182,15 @@
   <ul>
     <li><strong>בעלות:</strong> אתם שומרים על הבעלות המלאה על המיקומים והמסלולים שלכם</li>
     <li><strong>גיבוי:</strong> אנו ממליצים לגבות את הנתונים מעת לעת (ייצוא נתונים)</li>
-    <li><strong>מחיקה:</strong> אתם יכולים למחוק את כל הנתונים בכל עת דרך הגדרות האפליקציה</li>
+    <li><strong>מחיקה:</strong> אתם יכולים למחוק את הנתונים המקומיים דרך הגדרות האפליקציה. בגרסת iOS שבה האפשרות זמינה, ניתן לבקש גם מחיקת חשבון Supabase ורשומות שרת שניתן לייחס אליו בבטחה. הנתונים המקומיים נשארים; ייתכן שנתוני התקנה, הפניות, הכנסות, רשומות חיפוש legacy, לוגים/גיבויים ונתוני צד שלישי יישארו. מחיקת חשבון אינה מבטלת מנוי או מוחקת היסטוריית עסקאות.</li>
   </ul>
 
   <h2>6. שימוש במיקום</h2>
   <h3>6.1 הרשאות מיקום</h3>
-  <p>האפליקציה מעבדת נתוני GPS במכשיר לצורך התראות קרבה כשהתראה פעילה, עד 10 שעות או עד ההגעה. בקשות Autopilot שולחות קואורדינטות מוצא ויעד לשרת Supabase לצורך חישוב; הקוד אינו כותב אותן לטבלאות האפליקציה, אך שמירתן בלוגי תשתית האירוח לא אומתה. רשומות טכניות של התראות עשויות לכלול מזהה מסלול טכני והתקדמות במסלול, כמתואר ב<a href="privacy.html">מדיניות הפרטיות</a>. חיפוש כתובת עשוי לשלוח לספק geocoding אזור משוער ומעוגל; reverse geocoding שולח ל-LocationIQ את הקואורדינטות המדויקות של נקודת מפה שבחרתם כדי לקבל כתובת.</p>
+  <p>האפליקציה מעבדת נתוני GPS במכשיר לצורך התראות קרבה כשהתראה פעילה. למעקב מוגדר סף עצירה של 10 שעות, אך מועד העצירה בפועל עשוי להשתנות בהתאם לפעולת מערכת ההפעלה; המעקב עשוי להסתיים מוקדם יותר, למשל כשאין עוד התראות פעילות. בקשות Autopilot שולחות קואורדינטות מוצא ויעד לשרת Supabase לצורך חישוב; קואורדינטות הבקשה עשויות להישמר בטבלת Supabase יחד עם מזהה המשתמש לצורך הגבלת תדירות הבקשות; משך שמירתן לא אומת, אך שמירתן בלוגי תשתית האירוח לא אומתה. רשומות טכניות של התראות עשויות לכלול מזהה מסלול טכני והתקדמות במסלול, כמתואר ב<a href="privacy.html">מדיניות הפרטיות</a>. חיפוש כתובת עשוי לשלוח לספק geocoding אזור משוער ומעוגל; reverse geocoding שולח ל-LocationIQ את הקואורדינטות המדויקות של נקודת מפה שבחרתם כדי לקבל כתובת.</p>
   <ul>
     <li>עם הגעה ליעד</li>
-    <li>לאחר 10 שעות לכל היותר</li>
+    <li>כאשר מגיעים לסף העצירה של 10 שעות; מועד העצירה בפועל תלוי גם בפעולת מערכת ההפעלה</li>
     <li>עם כיבוי ידני</li>
   </ul>
   <h3>6.2 שימוש אחראי</h3>
@@ -252,7 +252,7 @@
   </ul>
 
   <footer>
-    <p>גרסה 1.4 &nbsp;·&nbsp; עודכן: 9 בנובמבר 2026 &nbsp;·&nbsp; מי-קום (Napigation)</p>
+    <p>גרסה 1.5 &nbsp;·&nbsp; עודכן: 21 בנובמבר 2026 &nbsp;·&nbsp; מי-קום (Napigation)</p>
   </footer>
   </div><!-- end he-content -->
 
@@ -298,15 +298,15 @@
   <ul>
     <li><strong>Ownership:</strong> You retain full ownership of your saved locations and routes</li>
     <li><strong>Backup:</strong> We recommend backing up your data periodically (data export)</li>
-    <li><strong>Deletion:</strong> You can delete all your data at any time through the app settings</li>
+    <li><strong>Deletion:</strong> You can delete local data through the app settings. In iOS app versions where the feature is available, you can also request deletion of your Supabase account and safely attributable server records. Local data remains; installation, referral, revenue, legacy search, log/backup, and third-party data may remain. Account deletion does not cancel subscriptions or erase transaction history.</li>
   </ul>
 
   <h2>6. Location Use</h2>
   <h3>6.1 Location Permissions</h3>
-  <p>The app processes GPS on your device for proximity alerts when an alarm is active, for up to 10 hours or until arrival. Autopilot requests send origin and destination coordinates to our Supabase server for calculation; the code does not write them to app tables, but retention in hosting infrastructure logs has not been verified. Technical alarm-session records may include an opaque route reference and route progress, as described in the Privacy Policy. Address searches may send a rounded approximate region to a geocoding provider; reverse geocoding sends the exact coordinates of a map point you select to LocationIQ to return an address. Details: <a href="privacy.html">Privacy Policy</a>.</p>
+  <p>The app processes GPS on your device for proximity alerts when an alarm is active. A 10-hour stop threshold is configured, but the actual stopping time may vary with operating-system scheduling; tracking may end sooner, for example when no alerts remain active. Autopilot requests send origin and destination coordinates to our Supabase server for calculation; the request coordinates may be stored in a Supabase table together with the user ID to limit request frequency; their retention period has not been verified, but retention in hosting infrastructure logs has not been verified. Technical alarm-session records may include an opaque route reference and route progress, as described in the Privacy Policy. Address searches may send a rounded approximate region to a geocoding provider; reverse geocoding sends the exact coordinates of a map point you select to LocationIQ to return an address. Details: <a href="privacy.html">Privacy Policy</a>.</p>
   <ul>
     <li>Upon arrival at the destination</li>
-    <li>After a maximum of 10 hours</li>
+    <li>When the 10-hour stop threshold is reached; actual timing also depends on operating-system scheduling</li>
     <li>Upon manual deactivation</li>
   </ul>
   <h3>6.2 Responsible Use</h3>
@@ -368,7 +368,7 @@
   </ul>
 
   <footer>
-    <p>Version 1.4 &nbsp;·&nbsp; Updated: November 9, 2026 &nbsp;·&nbsp; Napigation</p>
+    <p>Version 1.5 &nbsp;·&nbsp; Updated: November 21, 2026 &nbsp;·&nbsp; Napigation</p>
   </footer>
   </div><!-- end en-content -->
 
