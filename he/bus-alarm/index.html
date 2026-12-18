@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>שעון מעורר לאוטובוס לפי מיקום | מי-קום</title>
+  <meta name="description" content="שעון מעורר לאוטובוס לפי מיקום: בוחרים תחנה, נרדמים בנסיעה ומתעוררים לפני ההגעה עם התראת GPS. חינם באנדרואיד, בלי הרשמה ובלי פרסומות." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.napigation.com/he/bus-alarm/" />
+  <meta property="og:title" content="שעון מעורר לאוטובוס לפי מיקום | מי-קום" />
+  <meta property="og:description" content="שעון מעורר לאוטובוס לפי מיקום: בוחרים תחנה, נרדמים בנסיעה ומתעוררים לפני ההגעה עם התראת GPS. חינם באנדרואיד, בלי הרשמה ובלי פרסומות." />
+  <meta property="og:site_name" content="Napigation" />
+  <meta property="og:locale" content="he_IL" />
+  <meta property="og:image" content="https://www.napigation.com/location-icon.png" />
+  <meta property="og:image:alt" content="לוגו מי-קום Napigation" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="שעון מעורר לאוטובוס לפי מיקום | מי-קום" />
+  <meta name="twitter:description" content="שעון מעורר לאוטובוס לפי מיקום: בוחרים תחנה, נרדמים בנסיעה ומתעוררים לפני ההגעה עם התראת GPS. חינם באנדרואיד, בלי הרשמה ובלי פרסומות." />
+  <meta name="twitter:image" content="https://www.napigation.com/location-icon.png" />
+  <link rel="canonical" href="https://www.napigation.com/he/bus-alarm/" />
+  <link rel="alternate" hreflang="en" href="https://www.napigation.com/bus-alarm/" />
+  <link rel="alternate" hreflang="he" href="https://www.napigation.com/he/bus-alarm/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.napigation.com/bus-alarm/" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "האם ההתראה מתאימה גם לקווים בין־עירוניים?", "acceptedAnswer": {"@type": "Answer", "text": "כן. ההתראה מבוססת מרחק מהיעד, ולכן היא מתאימה גם לנסיעות ארוכות שבהן זמן ההגעה משתנה בגלל פקקים ועצירות."}}, {"@type": "Question", "name": "מה קורה אם אני עובר את התחנה בכל זאת?", "acceptedAnswer": {"@type": "Answer", "text": "ההתראה נועדה לצלצל לפני ההגעה כדי שיהיה זמן להתארגן. כדאי לבחור מרווח התראה שמתאים למהירות ההתעוררות שלכם ולבדוק אותו בנסיעת ניסיון."}}, {"@type": "Question", "name": "האם יש גרסה ל-iOS?", "acceptedAnswer": {"@type": "Answer", "text": "עדיין לא. מי-קום זמינה כרגע לאנדרואיד ב-Google Play, ואפשר להצטרף לרשימת ההמתנה ל-iOS באימייל מהעמוד הזה."}}]}</script>
+  <style>:root{--primary:#1a1a2e;--accent:#4361ee;--accent-light:#6e86f5;--bg:#f8f9ff;--text:#2c3e50;--text-light:#546e7a;--border:#e2e5f0;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+.navbar{background:var(--primary);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.navbar a{color:rgba(255,255,255,.85);text-decoration:none;font-weight:600}.navbar-logo{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:1.2rem}
+.navbar-logo img{width:30px;height:30px;object-fit:contain}
+.hero{background:var(--primary);color:#fff;text-align:center;padding:64px 24px}
+.hero img{width:84px;height:84px;object-fit:contain;margin-bottom:18px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.2;margin-bottom:16px}.hero h1 em{color:var(--accent-light);font-style:normal}
+.hero p{max-width:680px;margin:0 auto 24px;color:rgba(255,255,255,.85);font-size:1.08rem}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}
+.btn:hover{background:var(--accent-light)}.note{margin-top:14px;font-size:.9rem;color:rgba(255,255,255,.6)}.note a{color:#fff}
+main{max-width:820px;margin:0 auto;padding:48px 24px}h2{margin:36px 0 12px;font-size:1.5rem}h3{margin:22px 0 8px}
+p,li{color:var(--text-light)}ul,ol{padding-inline-start:22px;margin:10px 0}li{margin:6px 0}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin:18px 0}
+.cta{text-align:center;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:32px 22px;margin:40px 0}
+footer{text-align:center;padding:28px;color:var(--text-light);font-size:.9rem}footer a{color:var(--accent);text-decoration:none;margin:0 10px}</style>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="navbar-logo" href="../"><img src="../../location-icon.png" alt="מי-קום logo" width="30" height="30" />מי-קום</a>
+    <a href="../train-alarm/">שעון מעורר לרכבת</a>
+  </nav>
+  <section class="hero">
+    <img src="../../location-icon.png" alt="מי-קום logo" width="84" height="84" />
+    <h1>שעון מעורר לאוטובוס<br /><em>לפי מיקום</em></h1>
+    <p>לא צריך לעקוב אחרי כל תחנה בדרך. מגדירים את תחנת היעד, ומי-קום מצלצלת ורוטטת כשמתקרבים אליה, גם אם נרדמתם בנסיעה.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.mekom.app" target="_blank" rel="noopener">הורדה מ-Google Play</a>
+    <p class="note">חינם באנדרואיד · בלי הרשמה · בלי פרסומות</p>
+    <p class="note">גרסת iOS עדיין לא זמינה. <a href="mailto:me.kum.support@gmail.com?subject=%D7%A8%D7%A9%D7%99%D7%9E%D7%AA%20%D7%94%D7%9E%D7%AA%D7%A0%D7%94%20%D7%9C-iOS%20-%20%D7%9E%D7%99-%D7%A7%D7%95%D7%9D">הצטרפו לרשימת ההמתנה באימייל</a>.</p>
+  </section>
+  <main>
+    <h2>הבעיה: להירדם באוטובוס ולפספס את התחנה</h2>
+    <p>נסיעה ארוכה באוטובוס, במיוחד בבוקר מוקדם או אחרי יום עבודה, מזמינה נמנום. אבל מי שנרדם עלול להתעורר תחנה אחת מאוחר מדי, ומי שנשאר ער בודק את המפה שוב ושוב. שעון מעורר לפי שעה לא פותר את זה, כי זמן הנסיעה באוטובוס תלוי בפקקים, בעצירות ובמסלול.</p>
+    <p>התראה לפי מיקום כן פותרת: מי-קום עוקבת אחרי מיקום המכשיר ברקע, וכשאתם מתקרבים לתחנה שבחרתם היא מצלצלת ורוטטת. כך אפשר לנוח בנסיעה בלי לאבד את התחנה.</p>
+    <h2>איך זה עובד בפועל</h2>
+    <p>בוחרים תחנת יעד בחיפוש או על המפה, מגדירים כמה זמן או מרחק לפני ההגעה לקבל התראה, ומפעילים. אפשר לשמור יעדים ומסלולים קבועים, כמו הקו לעבודה או ללימודים, ולהתאים צליל, עוצמה ורטט. ההתראה פועלת ברקע גם כשהמסך כבוי, בכפוף להרשאות ולהגדרות המכשיר.</p>
+    <p>בקווים עם תחנות קרובות זו לזו כדאי לבחור התראה מוקדמת מספיק כדי להתעורר, לאסוף את הדברים ולהגיע לדלת בזמן. בנסיעה בין־עירונית ארוכה אפשר לתת לעצמכם מרווח גדול יותר ולישון בשקט.</p>
+    <h2>טיפים לנסיעה רגועה</h2>
+    <p>אשרו מיקום מדויק ופעילות ברקע, ובדקו בנסיעה קצרה שהצלצול מעיר אתכם גם כשהטלפון בכיס. אם מעקב ה-GPS נפסק, מנגנון גיבוי עשוי להפעיל התראה לפי זמן הגעה משוער. עם זאת, התוצאה תלויה במכשיר ובהגדרות, ולכן לא כדאי להסתמך על ההתראה בלי בדיקה מוקדמת.</p>
+    <p>מי-קום לא מתכננת מסלול ולא מחליפה אפליקציית ניווט או תחבורה ציבורית. היא מתמקדת בדבר אחד: להעיר אתכם לפני התחנה. בלי הרשמה, בלי פרסומות, והמיקום לצורך התראה פעילה מעובד במכשיר.</p>
+    <h2>שאלות נפוצות</h2>
+      <h3>האם ההתראה מתאימה גם לקווים בין־עירוניים?</h3>
+      <p>כן. ההתראה מבוססת מרחק מהיעד, ולכן היא מתאימה גם לנסיעות ארוכות שבהן זמן ההגעה משתנה בגלל פקקים ועצירות.</p>
+      <h3>מה קורה אם אני עובר את התחנה בכל זאת?</h3>
+      <p>ההתראה נועדה לצלצל לפני ההגעה כדי שיהיה זמן להתארגן. כדאי לבחור מרווח התראה שמתאים למהירות ההתעוררות שלכם ולבדוק אותו בנסיעת ניסיון.</p>
+      <h3>האם יש גרסה ל-iOS?</h3>
+      <p>עדיין לא. מי-קום זמינה כרגע לאנדרואיד ב-Google Play, ואפשר להצטרף לרשימת ההמתנה ל-iOS באימייל מהעמוד הזה.</p>
+    <div class="cta">
+      <h2>מוכנים לישון בנסיעה בראש שקט?</h2>
+      <p>הורידו את מי-קום, בחרו תחנה, והתעוררו לפני ההגעה.</p>
+      <p style="margin-top:18px"><a class="btn" href="https://play.google.com/store/apps/details?id=com.mekom.app" target="_blank" rel="noopener">הורדה מ-Google Play</a></p>
+    </div>
+  </main>
+  <footer>
+    <a href="../">דף הבית</a>
+    <a href="../train-alarm/">שעון מעורר לרכבת</a>
+    <a href="../privacy.html">מדיניות פרטיות</a>
+    <p>© 2026 מי-קום. כל הזכויות שמורות.</p>
+  </footer>
+</body>
+</html>
