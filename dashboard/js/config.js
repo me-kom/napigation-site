@@ -34,9 +34,36 @@ function createBaseClient() {
   return supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 }
 
+// Tables whose rows carry device_id_anon, so the data-quality filter
+// (data-quality.js) can drop test/store-tester devices client-side.
+const DEVICE_FILTERABLE_TABLES = new Set(['device_daily_active', 'device_feature_events', 'alarm_sessions']);
+
+function wrapDeviceFilterBuilder(builder) {
+  return new Proxy(builder, {
+    get(target, prop, receiver) {
+      if (prop === 'then') {
+        return (onFulfilled, onRejected) => Promise.resolve(target).then(res => {
+          if (res && Array.isArray(res.data)) {
+            res._rawCount = res.data.length; // fetchAllRows paginates on raw length
+            res.data = applyDataQualityFilter(res.data);
+          }
+          return res;
+        }).then(onFulfilled, onRejected);
+      }
+      const value = Reflect.get(target, prop, receiver);
+      if (typeof value !== 'function') return value;
+      return function (...args) {
+        const result = value.apply(target, args);
+        return result && typeof result.then === 'function' ? wrapDeviceFilterBuilder(result) : result;
+      };
+    }
+  });
+}
+
 function createScopedClient(baseClient) {
   const hasCustomDateUpperBound = ACTIVE_DATE_FILTER === 'custom' && !!ACTIVE_DATE_TO;
-  if (ACTIVE_VERSION_FILTER === 'all' && ACTIVE_COUNTRY_FILTER === 'all' && !hasCustomDateUpperBound) return baseClient;
+  const hasDataQualityScope = typeof DATA_QUALITY_MODE !== 'undefined' && DATA_QUALITY_MODE !== 'all';
+  if (ACTIVE_VERSION_FILTER === 'all' && ACTIVE_COUNTRY_FILTER === 'all' && !hasCustomDateUpperBound && !hasDataQualityScope) return baseClient;
   return new Proxy(baseClient, {
     get(target, prop, receiver) {
       if (prop !== 'from') return Reflect.get(target, prop, receiver);
@@ -45,8 +72,9 @@ function createScopedClient(baseClient) {
         const hasVersionScope = VERSION_FILTERABLE_TABLES.has(tableName) && ACTIVE_VERSION_FILTER !== 'all';
         const hasCountryScope = COUNTRY_FILTERABLE_TABLES.has(tableName) && ACTIVE_COUNTRY_FILTER !== 'all';
         const hasDateUpperScope = ACTIVE_DATE_FILTER === 'custom' && DATE_UPPER_BOUND_TABLES.has(tableName) && !!ACTIVE_DATE_TO;
-        if (!hasVersionScope && !hasCountryScope && !hasDateUpperScope) return builder;
-        return new Proxy(builder, {
+        const hasDeviceScope = hasDataQualityScope && DEVICE_FILTERABLE_TABLES.has(tableName);
+        if (!hasVersionScope && !hasCountryScope && !hasDateUpperScope && !hasDeviceScope) return builder;
+        const scopedBuilder = new Proxy(builder, {
           get(qTarget, qProp, qReceiver) {
             if (qProp !== 'select') return Reflect.get(qTarget, qProp, qReceiver);
             return function selectWithScope(...args) {
@@ -60,10 +88,11 @@ function createScopedClient(baseClient) {
               if (hasDateUpperScope) {
                 scoped = scoped.lte('event_date', ACTIVE_DATE_TO);
               }
-              return scoped;
+              return hasDeviceScope ? wrapDeviceFilterBuilder(scoped) : scoped;
             };
           }
         });
+        return scopedBuilder;
       };
     }
   });
@@ -102,7 +131,8 @@ function getOSScopeLabel() {
 }
 
 function getScopeLabel() {
-  return `${getVersionScopeLabel()} · ${getCountryScopeLabel()} · ${getDateScopeLabel()} · ${getOSScopeLabel()}`;
+  const dq = typeof getDataQualityScopeLabel === 'function' ? ` · ${getDataQualityScopeLabel()}` : '';
+  return `${getVersionScopeLabel()} · ${getCountryScopeLabel()} · ${getDateScopeLabel()} · ${getOSScopeLabel()}${dq}`;
 }
 
 function calculateSinceDate() {
@@ -155,7 +185,7 @@ async function refreshVersionFilters(baseClient, sinceDate, endDate = null) {
   const { data, error } = await fetchAllRows(() => {
     let q = baseClient
       .from('device_daily_active')
-      .select('app_version')
+      .select('device_id_anon, app_version')
       .gte('event_date', sinceDate)
       .not('app_version', 'is', null);
     if (endDate) q = q.lte('event_date', endDate);
@@ -171,7 +201,7 @@ async function refreshVersionFilters(baseClient, sinceDate, endDate = null) {
   }
 
   const counts = {};
-  (data || []).forEach(row => {
+  applyDataQualityFilter(data || []).forEach(row => {
     const v = String(row.app_version || '').trim();
     if (!v) return;
     counts[v] = (counts[v] || 0) + 1;
@@ -206,7 +236,7 @@ async function refreshCountryFilters(baseClient, sinceDate, endDate = null) {
   const { data, error } = await fetchAllRows(() => {
     let q = baseClient
       .from('device_daily_active')
-      .select('country_code')
+      .select('device_id_anon, country_code')
       .gte('event_date', sinceDate)
       .not('country_code', 'is', null);
     if (endDate) q = q.lte('event_date', endDate);
@@ -222,7 +252,7 @@ async function refreshCountryFilters(baseClient, sinceDate, endDate = null) {
   }
 
   const counts = {};
-  (data || []).forEach(row => {
+  applyDataQualityFilter(data || []).forEach(row => {
     const c = String(row.country_code || '').trim().toUpperCase();
     if (!c) return;
     counts[c] = (counts[c] || 0) + 1;
