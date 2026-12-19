@@ -31,7 +31,15 @@ const QUALITY_THRESHOLDS = {
 };
 
 function createBaseClient() {
-  return supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Same persisted session as dashboard/js/auth.js, so reads run as the
+  // approved authenticated user, not as anon.
+  return supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+    },
+  });
 }
 
 function createScopedClient(baseClient) {
