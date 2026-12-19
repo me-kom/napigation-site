@@ -14,5 +14,9 @@
     { "source": "/index-he.html", "destination": "/index-he.html" },
     { "source": "/he/", "destination": "/index-he.html" },
     { "source": "/", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/dashboard", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] },
+    { "source": "/dashboard/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
   ]
 }

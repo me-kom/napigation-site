@@ -2,6 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>מי-קום — דאשבורד</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -67,8 +68,8 @@
   </div>
 </div>
 
-<div class="card" style="margin:18px 0 6px">
-  <h2>📘 מילון מושגים לדשבורד</h2>
+<details class="card" style="margin:18px 0 6px">
+  <summary style="cursor:pointer;font-size:1.1rem;font-weight:700">📘 מילון מושגים לדשבורד (לחץ להרחבה)</summary>
   <div class="kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
     <div class="kpi"><div class="label">Session / real trip</div><div class="value">נסיעת התראה</div><div class="sub">מוציאים neutral noise: ביטול קצר מאוד ו-already_inside_radius.</div></div>
     <div class="kpi"><div class="label">True Success Rate</div><div class="value">RT מוכר / real trips</div><div class="sub">ביטול עד 5 דקות מנוטרל; ביטול מאוחר ללא ראיית ring הוא כשל; סגירה אחרי ring מוכר ללא מקור סגירה נשארת לא מאומתת.</div></div>
@@ -77,7 +78,7 @@
     <div class="kpi"><div class="label">Trigger rate</div><div class="value">triggered / כל sessions</div><div class="sub">ספירת trigger גולמית, לא מדד הצלחה.</div></div>
     <div class="kpi"><div class="label">Device reach</div><div class="value">מכשירים עם צלצול / מכשירים</div><div class="sub">יחידת הניתוח היא מכשיר, לא session.</div></div>
   </div>
-</div>
+</details>
 
 <!-- ── TABS ─────────────────────────────────────────────────────────────── -->
 <nav class="tab-nav">
@@ -97,6 +98,16 @@
      TAB 1 — סקירה כללית
 ══════════════════════════════════════════════════════════════════════ -->
 <div id="tab-overview" class="tab-content active">
+
+  <!-- ── סיכום מנהלים: מה טוב, מה בעייתי, מה דורש תשומת לב ── -->
+  <div class="card wide" id="exec-summary" style="margin-bottom:20px">
+    <h2>🧭 סיכום מהיר — מה המצב?</h2>
+    <p class="sub" style="margin:4px 0 14px">ששת מדדי הליבה במקום אחד. 🟢 תקין · 🟡 שווה בדיקה · 🔴 בעיה · ⚪ אין סף מוגדר, למידע בלבד. הפירוט המלא בטאבים למטה.</p>
+    <div class="kpi-row" id="exec-summary-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+      <div class="loading">טוען...</div>
+    </div>
+    <div id="exec-summary-attention" style="margin-top:14px"></div>
+  </div>
 
   <!-- KPI cards -->
   <div class="grid" style="margin-bottom:20px">
@@ -965,6 +976,7 @@
 <script src="./js/revenue.js"></script>
 <script src="./js/trends.js"></script>
 <script src="./js/export.js"></script>
+<script src="./js/summary.js"></script>
 <script src="./js/init.js"></script>
 </body>
 </html>
