@@ -177,10 +177,14 @@ function devicePlatform(manufacturer, androidVersion) {
   return 'unknown';
 }
 
-// Filter data rows by OS if FILTERED_DEVICE_IDS is active
+// Filter data rows by OS if FILTERED_DEVICE_IDS is active, and always by the
+// data-quality mode (real devices only by default — see data-quality.js).
 function applyOSFilter(rows) {
-  if (!FILTERED_DEVICE_IDS || ACTIVE_OS_FILTER === 'all') return rows;
-  return rows.filter(r => FILTERED_DEVICE_IDS.has(r.device_id_anon));
+  let out = rows;
+  if (FILTERED_DEVICE_IDS && ACTIVE_OS_FILTER !== 'all') {
+    out = out.filter(r => FILTERED_DEVICE_IDS.has(r.device_id_anon));
+  }
+  return applyDataQualityFilter(out);
 }
 
 function filterSessionsByEndDate(rows, endDate) {
@@ -192,7 +196,8 @@ function filterSessionsByEndDate(rows, endDate) {
 // feature_events (aggregated, no device_id_anon) can't honour these — callers must rebuild
 // from device_feature_events instead (see fetchScopedFeatureRows).
 function isPerDeviceScopeActive() {
-  return ACTIVE_OS_FILTER !== 'all' || ACTIVE_VERSION_FILTER !== 'all' || ACTIVE_COUNTRY_FILTER !== 'all';
+  return ACTIVE_OS_FILTER !== 'all' || ACTIVE_VERSION_FILTER !== 'all' || ACTIVE_COUNTRY_FILTER !== 'all'
+    || (typeof DATA_QUALITY_MODE !== 'undefined' && DATA_QUALITY_MODE !== 'all');
 }
 
 // Like fetchAllRows but also applies the active OS filter (device_id_anon set) to the result.
@@ -200,7 +205,7 @@ function isPerDeviceScopeActive() {
 // (which can't be expressed as a PostgREST filter) is honoured client-side.
 async function fetchOsScopedRows(buildQuery) {
   const res = await fetchAllRows(buildQuery);
-  if (res.data && FILTERED_DEVICE_IDS) res.data = applyOSFilter(res.data);
+  if (res.data) res.data = applyOSFilter(res.data);
   return res;
 }
 
@@ -370,8 +375,8 @@ async function rpcDeviceFeatureEvents(sb, sinceDate, eventName = null, limit = 2
     p_country_code: countryCode,
   });
   
-  // Apply client-side OS filtering
-  if (result.data && FILTERED_DEVICE_IDS) {
+  // Apply client-side OS + data-quality filtering
+  if (result.data) {
     result.data = applyOSFilter(result.data);
   }
   
@@ -403,11 +408,12 @@ async function fetchAllRows(buildQuery, pageSize = 1000) {
   const all = [];
   let from = 0;
   for (;;) {
-    const { data, error } = await buildQuery().range(from, from + pageSize - 1);
+    const { data, error, _rawCount } = await buildQuery().range(from, from + pageSize - 1);
     if (error) return { data: null, error };
-    if (!data || data.length === 0) break;
+    const rawCount = _rawCount ?? (data ? data.length : 0);
+    if (!data || rawCount === 0) break;
     all.push(...data);
-    if (data.length < pageSize) break;
+    if (rawCount < pageSize) break;
     from += pageSize;
   }
   return { data: all, error: null };

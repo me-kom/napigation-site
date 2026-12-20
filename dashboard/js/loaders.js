@@ -6,10 +6,13 @@ async function loadAll() {
   const baseClient = createBaseClient();
   const { sinceDate, endDate } = getDateRange();
   if (typeof setDashboardExportBusy === 'function') setDashboardExportBusy(true);
+  resetAlarmSessionHistory();
+  await refreshDataQuality(baseClient, sinceDate, endDate);
   await refreshVersionFilters(baseClient, sinceDate, endDate);
   await refreshCountryFilters(baseClient, sinceDate, endDate);
   renderDateFilterTabs();
   renderOSFilterTabs();
+  renderDataQualityTabs();
   
   // Build OS-filtered device set
   if (ACTIVE_OS_FILTER !== 'all') {
@@ -44,7 +47,6 @@ async function loadAll() {
   if (btn) { btn.disabled = true; btn.textContent = '↻ טוען...'; }
   setText('last-updated', `מעדכן... (${getScopeLabel()})`);
   try {
-    resetAlarmSessionHistory();
     const today = new Date().toISOString().slice(0, 10);
     const since30 = sinceDate;
 

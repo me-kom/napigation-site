@@ -699,11 +699,17 @@ async function loadStoreMetrics(sb, since30) {
 
 // ─── Watchdog Restarts ────────────────────────────────────────────────────
 async function loadWatchdog(sb, since30) {
+  // feature_events is a global aggregate; when a per-device scope (incl.
+  // data-quality) is active, rebuild these series from device_feature_events.
+  const scopedRows = await fetchScopedFeatureRows(sb, since30);
+  const featureRows = name => scopedRows
+    ? { data: scopedRows.filter(r => r.event_name === name), error: null }
+    : sb.from('feature_events').select('event_date, count').eq('event_name', name).gte('event_date', since30);
   const [wdRes, wdFailRes, dauRes, enabledRes] = await Promise.all([
-    sb.from('feature_events').select('event_date, count').eq('event_name', 'alarm.watchdog_restarted').gte('event_date', since30),
-    sb.from('feature_events').select('event_date, count').eq('event_name', 'alarm.watchdog_restart_failed').gte('event_date', since30),
+    featureRows('alarm.watchdog_restarted'),
+    featureRows('alarm.watchdog_restart_failed'),
     fetchAllRows(() => sb.from('device_daily_active').select('device_id_anon, event_date').gte('event_date', since30)),
-    sb.from('feature_events').select('event_date, count').eq('event_name', 'alarm.enabled').gte('event_date', since30),
+    featureRows('alarm.enabled'),
   ]);
 
   if (wdRes.error || dauRes.error || enabledRes.error) {

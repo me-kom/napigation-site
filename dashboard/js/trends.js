@@ -383,12 +383,15 @@ async function explorerFeatureEvent(sb, since, metric, dim) {
   const metricLabel = metric === 'location_created' ? 'יצירת מיקומים' : 'הפעלת מסלולים';
   const color       = metric === 'location_created' ? '#8b5cf6' : '#6366f1';
 
-  const { data, error } = await sb
-    .from('feature_events')
-    .select('event_date, count')
-    .eq('event_name', eventName)
-    .gte('event_date', since)
-    .lte('event_date', new Date().toISOString().slice(0, 10));
+  const scopedRows = await fetchScopedFeatureRows(sb, since);
+  const { data, error } = scopedRows
+    ? { data: scopedRows.filter(r => r.event_name === eventName), error: null }
+    : await sb
+      .from('feature_events')
+      .select('event_date, count')
+      .eq('event_name', eventName)
+      .gte('event_date', since)
+      .lte('event_date', new Date().toISOString().slice(0, 10));
 
   if (error || !data?.length) throw new Error(`אין נתוני ${metricLabel} בתקופה זו`);
 
