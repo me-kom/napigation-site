@@ -26,6 +26,7 @@ module.exports = function dashboardConfig(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
 
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');

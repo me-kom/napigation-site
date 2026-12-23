@@ -120,3 +120,12 @@ D7 היה 9% בכלל המכשירים מול 30% לאמיתיים בלבד — 
 
 כש־iOS ישוחרר לציבור יש לעדכן את `iosPubliclyReleased` ב־
 `data-quality.js` ולבחון מחדש את כלל המדינה.
+
+## הסרת Basic Auth (2026-12-23)
+
+ה־Basic Auth של `middleware.js` הוסר. השער היחיד לדשבורד הוא
+Supabase Auth עם מייל וסיסמה, בדיקת משתמש מאושר
+(`dashboard_access_allowed` מול `dashboard_approvers`) ומדיניות
+RLS במסד הנתונים, שחוסמת קריאות anon. עמוד ההתחברות ונקודת
+הקונפיגורציה נשארים `noindex`. משתני `DASHBOARD_PASSWORD` ו־
+`DASHBOARD_USER` ב־Vercel אינם נדרשים עוד.
