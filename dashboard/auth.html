@@ -21,9 +21,13 @@
 <body>
   <main class="card">
     <h1>הזדהות לדשבורד</h1>
-    <p>הגישה מוגנת. הזן את הסיסמה המשותפת כדי להמשיך.</p>
+    <p>הגישה מוגנת. התחבר עם המשתמש המאושר כדי להמשיך.</p>
 
     <form id="dashboard-login-form" novalidate>
+      <label>
+        מייל
+        <input id="dashboard-email" type="email" autocomplete="username" required placeholder="name@example.com" />
+      </label>
       <label>
         סיסמה
         <input id="dashboard-password" type="password" autocomplete="current-password" required placeholder="••••••••" />
@@ -33,7 +37,7 @@
       <button id="dashboard-login-btn" type="submit">התחברות</button>
     </form>
 
-    <div class="note">הסיסמה נבדקת מול המסד הנתונים ולא נגד קוד צד לקוח.</div>
+    <div class="note">ההתחברות היא מול Supabase Auth, והגישה מוגבלת למשתמשים מאושרים.</div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
