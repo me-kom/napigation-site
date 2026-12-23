@@ -2,7 +2,6 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>הזדהות לדשבורד</title>
   <style>
@@ -35,6 +34,20 @@
 
       <div id="dashboard-auth-error" class="error" aria-live="polite"></div>
       <button id="dashboard-login-btn" type="submit">התחברות</button>
+      <button id="dashboard-forgot-btn" type="button" style="background:none;color:#93c5fd;font-weight:400;padding:4px;">שכחתי סיסמה — שלח קישור איפוס למייל</button>
+    </form>
+
+    <form id="dashboard-recovery-form" novalidate style="display:none;">
+      <label>
+        סיסמה חדשה
+        <input id="dashboard-new-password" type="password" autocomplete="new-password" required placeholder="••••••••" />
+      </label>
+      <label>
+        אישור סיסמה
+        <input id="dashboard-new-password-confirm" type="password" autocomplete="new-password" required placeholder="••••••••" />
+      </label>
+      <div id="dashboard-recovery-error" class="error" aria-live="polite"></div>
+      <button id="dashboard-recovery-btn" type="submit">שמירת סיסמה חדשה</button>
     </form>
 
     <div class="note">ההתחברות היא מול Supabase Auth, והגישה מוגבלת למשתמשים מאושרים.</div>
