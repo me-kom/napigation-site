@@ -23,6 +23,10 @@ function harness(rows, overrides = {}) {
   const context = vm.createContext({
     ACTIVE_VERSION_FILTER: 'all', ACTIVE_COUNTRY_FILTER: 'all', ACTIVE_OS_FILTER: 'all',
     FILTERED_DEVICE_IDS: null,
+    DATA_QUALITY_MODE: 'all',
+    applyDataQualityFilter: rows => rows,
+    refreshDataQuality: async () => {},
+    renderDataQualityTabs: () => {},
     getDateRange: () => ({ endDate: null }),
     createBaseClient: () => ({
       rpc: (name, args) => {

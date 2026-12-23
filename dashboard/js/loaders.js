@@ -48,7 +48,10 @@ async function loadAll() {
   setText('last-updated', `מעדכן... (${getScopeLabel()})`);
   try {
     const today = new Date().toISOString().slice(0, 10);
+    // Historical name: this is the SELECTED period start (default: all period),
+    // not necessarily 30 days. Titles use dashboardPeriodLabel().
     const since30 = sinceDate;
+    updatePeriodLabels();
 
     // loadDAU מחזיר את ה-mau — מועבר ישירות ל-loadRevenue
     const mau = await loadDAU(sb, since30, today);

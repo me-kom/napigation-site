@@ -77,7 +77,7 @@ async function loadAlarmSessions(sb, since30) {
       const v = r.app_version || 'unknown';
       staleByVersion[v] = (staleByVersion[v] || 0) + 1;
     }
-    if (key === 'app_killed' || key === 'open_stale') {
+    if (isDefiniteSilentFailure(r)) {
       failedSessions.push({
         outcome: key,
         appVersion: r.app_version || 'unknown',
@@ -95,7 +95,7 @@ async function loadAlarmSessions(sb, since30) {
       if (isTrueSuccessSession(r)) firstTrueSuccess++;
       if (key === 'user_cancelled') firstCancelled++;
       if (key === 'timeout') firstTimeout++;
-      if (key === 'app_killed_technical' || key === 'app_killed_abandoned' || key === 'open_stale') firstKilled++;
+      if (isDefiniteSilentFailure(r)) firstKilled++;
     }
   });
 
@@ -137,8 +137,8 @@ async function loadAlarmSessions(sb, since30) {
     timeout:                    '⏰ פג זמן (10 שע)',
     app_killed_technical:       '💀 app_killed — kill טכני בזמן נסיעה',
     app_killed_abandoned:       '🧟 app_killed — זומבי / נטוש',
-    open_active:                '🔴 ללא תוצאה — נספר ככשל (<12 שע)',
-    open_stale:                 '🔴 ללא תוצאה — נספר ככשל (12+ שע)',
+    open_active:                '🟠 ללא תוצאה עדיין (<12 שע) — לא מאומת',
+    open_stale:                 '🧟 ללא תוצאה (12+ שע) — זומבי / לא מאומת',
   };
 
   const tbody = document.getElementById('tbody-sessions');
@@ -223,7 +223,7 @@ async function loadAlarmSessions(sb, since30) {
         },
         scales: {
           x: { ticks: { color: '#94a3b8' }, grid: { color: '#1a1f30' },
-               title: { display: true, text: 'sessions שהופעלו (30 יום)', color: '#64748b', font: { size: 10 } } },
+               title: { display: true, text: `sessions שהופעלו (${dashboardPeriodLabel()})`, color: '#64748b', font: { size: 10 } } },
           y: { position: 'right', ticks: { color: '#64748b' }, grid: { color: '#1a1f30' }, beginAtZero: true },
         }
       }
@@ -287,8 +287,10 @@ async function loadAlarmSessions(sb, since30) {
   const technicalKillCount = counts['app_killed_technical'] || 0;
   const abandonedKillCount = counts['app_killed_abandoned'] || 0;
   const silentKilled = technicalKillCount;
-  const silentStale  = counts['open_stale']  || 0;
-  const silentTotal  = silentKilled + silentStale;
+  const silentStaleTracking = (data || []).filter(r => r.outcome === 'stale_tracking' && isDefiniteSilentFailure(r)).length;
+  const zombieTotal = abandonedKillCount + (counts['open_stale'] || 0)
+    + (data || []).filter(r => r.outcome === 'stale_tracking' && isZombieOrUnverifiedSilent(r)).length;
+  const silentTotal  = silentKilled + silentStaleTracking;
   const trigBg       = trigSrcCounts['background'] || 0;
   const trigFg       = trigSrcCounts['foreground_check'] || 0;
   const trigUnknown  = trigUnverified;
@@ -299,6 +301,7 @@ async function loadAlarmSessions(sb, since30) {
       { label: '🔴 כשל שקט ודאי', value: silentTotal, sub: pct(silentTotal, total) + ' מכלל sessions', color: '#ef4444' },
       { label: '💀 app_killed — technical kill', value: technicalKillCount, sub: 'האפליקציה נהרגה בזמן נסיעה', color: '#dc2626' },
       { label: '🧟 app_killed — zombie / abandoned', value: abandonedKillCount, sub: 'לא הייתה תנועה אמיתית; לא כשל נסיעה', color: '#a855f7' },
+      { label: '🧟 זומבי / לא מאומת (סה"כ)', value: zombieTotal, sub: 'app_killed נטוש + open_stale + stale 12+ שע — לא כשל ודאי', color: '#a855f7' },
       { label: '🟢 Background אוטומטי', value: trigBg || '—', sub: trigBg > 0 ? pct(trigBg, total) + ' מכלל sessions' : 'יצבר בגרסה הבאה', color: trigBg > 0 ? '#10b981' : '#475569' },
       { label: '� רקע→FSI (real-time)', value: trigFg || '—', sub: trigFg > 0 ? pct(trigFg, total) + ' — רקע צלצל, FSI פתח את האפליקציה' : 'יצבר בגרסה הבאה', color: trigFg > 0 ? '#34d399' : '#475569' },
     ];
@@ -307,9 +310,9 @@ async function loadAlarmSessions(sb, since30) {
     ).join('');
   }
 
-  const reliLabels = ['🟢 Background', '� רקע→FSI', '❓ צלצל — מקור לא ידוע', '💀 app_killed', '⚠️ open_stale', '👤 user_cancelled', '⏰ timeout', '📍 כבר בפנים'];
-  const reliData   = [trigBg, trigFg, trigUnknown, silentKilled, silentStale, counts['user_cancelled'] || 0, counts['timeout'] || 0, counts['already_inside_radius'] || 0];
-  const reliColors = ['#10b981', '#34d399', '#4ade80', '#ef4444', '#f87171', '#3b82f6', '#94a3b8', '#6366f1'];
+  const reliLabels = ['🟢 Background', '� רקע→FSI', '❓ צלצל — מקור לא ידוע', '💀 app_killed טכני', '💤 stale_tracking ודאי', '🧟 זומבי / לא מאומת', '👤 user_cancelled', '⏰ timeout', '📍 כבר בפנים'];
+  const reliData   = [trigBg, trigFg, trigUnknown, silentKilled, silentStaleTracking, zombieTotal, counts['user_cancelled'] || 0, counts['timeout'] || 0, counts['already_inside_radius'] || 0];
+  const reliColors = ['#10b981', '#34d399', '#4ade80', '#ef4444', '#f87171', '#a855f7', '#3b82f6', '#94a3b8', '#6366f1'];
 
   renderChart('chart-reliability', {
     type: 'bar',
@@ -831,6 +834,7 @@ async function loadPeakHours(sb, since30) {
   const trigLateByHour = new Array(24).fill(0);     // notification_open + eta_fallback (real-time path failed)
   const trigUnknownByHour = new Array(24).fill(0);  // unknown / missing source (pre-instrumentation)
   const silentByHour = new Array(24).fill(0);
+  const zombieByHour = new Array(24).fill(0);
 
   const now = Date.now();
   data.forEach(r => {
@@ -852,9 +856,8 @@ async function loadPeakHours(sb, since30) {
       else if (triggerClass === 'late') trigLateByHour[h]++;
       else trigUnknownByHour[h]++;
     }
-    if (key === 'app_killed' || key === 'open_stale') {
-      silentByHour[h]++;
-    }
+    if (isDefiniteSilentFailure(r)) silentByHour[h]++;
+    else if (isZombieOrUnverifiedSilent(r) || key === 'open_stale') zombieByHour[h]++;
   });
 
   const colors = hours.map((_, i) => {
@@ -911,6 +914,7 @@ async function loadPeakHours(sb, since30) {
         { label: '🟡 נתפס מאוחר (פתיחה/ETA)', data: trigLateByHour, backgroundColor: 'rgba(245,158,11,0.85)', borderRadius: 2, yAxisID: 'y', stack: 'outcome' },
         { label: '❓ מקור לא ידוע', data: trigUnknownByHour, backgroundColor: 'rgba(74,222,128,0.85)', borderRadius: 2, yAxisID: 'y', stack: 'outcome' },
         { label: '🔴 silent ודאי', data: silentByHour, backgroundColor: 'rgba(239,68,68,0.82)', borderRadius: 2, yAxisID: 'y', stack: 'outcome' },
+        { label: '🧟 זומבי / לא מאומת', data: zombieByHour, backgroundColor: 'rgba(168,85,247,0.75)', borderRadius: 2, yAxisID: 'y', stack: 'outcome' },
         { label: 'sessions', data: hours, type: 'line', borderColor: '#94a3b8', backgroundColor: 'transparent', borderWidth: 1.5, pointRadius: 0, tension: 0.25, yAxisID: 'y2' },
       ]
     },
@@ -921,7 +925,7 @@ async function loadPeakHours(sb, since30) {
           callbacks: {
             label: ctx => {
               const hourTotal = hours[ctx.dataIndex] || 0;
-              if (ctx.datasetIndex === 4) return ` sessions: ${ctx.parsed.y}`;
+              if (ctx.datasetIndex === 5) return ` sessions: ${ctx.parsed.y}`;
               const pctHour = hourTotal > 0 ? Math.round((ctx.parsed.y / hourTotal) * 100) : 0;
               return ` ${ctx.dataset.label}: ${ctx.parsed.y} (${pctHour}% מהשעה)`;
             }
@@ -1180,7 +1184,7 @@ async function loadAppOpenFrequency(sb, since30) {
   if (kpiEl) {
     kpiEl.innerHTML = [
       { label: 'מכשירים ייחודיים', value: totalDevices, sub: 'פתחו את האפליקציה לפחות פעם' },
-      { label: 'חציון כניסות', value: medianOpens, sub: 'ב-30 יום' },
+      { label: 'חציון כניסות', value: medianOpens, sub: dashboardPeriodLabel() },
       { label: 'Power users (20+)', value: powerUsers, sub: pct(powerUsers, totalDevices) + ' מהמשתמשים', color: '#f59e0b' },
       { label: 'סה״כ כניסות', value: totalOpens, sub: 'app.opened events' },
     ].map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="value" style="font-size:1.4rem${k.color ? ';color:' + k.color : ''}">${k.value}</div><div class="sub">${k.sub}</div></div>`).join('');
@@ -1203,7 +1207,7 @@ async function loadAppOpenFrequency(sb, since30) {
         tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} מכשירים (${pct(ctx.parsed.y, totalDevices)})` } }
       },
       scales: {
-        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1a1f30' }, title: { display: true, text: 'app.opened ב-30 יום', color: '#64748b', font: { size: 10 } } },
+        x: { ticks: { color: '#94a3b8' }, grid: { color: '#1a1f30' }, title: { display: true, text: `app.opened (${dashboardPeriodLabel()})`, color: '#64748b', font: { size: 10 } } },
         y: { position: 'right', ticks: { color: '#64748b' }, grid: { color: '#1a1f30' }, beginAtZero: true },
       }
     }

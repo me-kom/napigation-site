@@ -143,9 +143,9 @@ async function loadFeatureEvents(sb, since30) {
   const locToggledOff = toggledOff;          // location.alarm_toggled.off
   const locToggledOn  = locOn;               // location.alarm_toggled.on
   // "נשארו פעילים" = יוצרו פחות כיבויים נטו (כיבויים שלא חזרו להפעיל)
-  const netDisabled  = Math.max(0, locToggledOff - locToggledOn);
-  const keptActive   = Math.max(0, locCreated - netDisabled);
-  const disableRate  = locCreated > 0 ? Math.round((locToggledOff / locCreated) * 100) : 0;
+  // Off/on are repeatable toggle EVENTS, creations are destinations: their ratio
+  // is events-per-creation (may exceed 1), never a % of destinations disabled.
+  const offPerCreation = toggleOffEventsPerCreation(locToggledOff, locCreated);
 
   const kpiAlarmRetention = document.getElementById('kpi-alarm-retention');
   if (kpiAlarmRetention) {
@@ -153,17 +153,17 @@ async function loadFeatureEvents(sb, since30) {
       { label: 'יעדים שנוצרו', value: locCreated.toLocaleString(), sub: 'הופעלו אוטומטית' },
       { label: 'כיבויים ידניים', value: locToggledOff.toLocaleString(), sub: 'לחיצות כיבוי (כולל חוזרות)' },
       { label: 'חזרו להפעיל', value: locToggledOn.toLocaleString(), sub: 'לחיצות הפעלה ידנית' },
-      { label: '% כיבוי מסך יצירה', value: locCreated > 0 ? disableRate + '%' : '—', sub: 'כיבויים / יצירות' },
+      { label: 'כיבויים לכל יעד שנוצר', value: offPerCreation == null ? '—' : '×' + offPerCreation.toFixed(1), sub: 'אירועי כיבוי חוזרים / יצירות — לא אחוז יעדים' },
     ].map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="value">${k.value}</div><div class="sub">${k.sub}</div></div>`).join('');
   }
 
-  // דוחן — נשארו פעילים vs כובו נטו
+  // דוחן — אירועי הפעלה/כיבוי ידניים (אירועים חוזרים, לא יעדים ייחודיים)
   renderChart('chart-alarm-retention-donut', {
     type: 'doughnut',
     data: {
-      labels: ['נשארו פעילים', 'כובו ידנית (נטו)'],
+      labels: ['אירועי הפעלה ידנית', 'אירועי כיבוי ידני'],
       datasets: [{
-        data: [keptActive, netDisabled],
+        data: [locToggledOn, locToggledOff],
         backgroundColor: ['#10b981', '#ef4444'],
         borderWidth: 0,
       }]
@@ -174,7 +174,7 @@ async function loadFeatureEvents(sb, since30) {
         tooltip: {
           callbacks: {
             label: ctx => {
-              const total = keptActive + netDisabled;
+              const total = locToggledOn + locToggledOff;
               const p = total > 0 ? Math.round(ctx.parsed / total * 100) : 0;
               return ` ${ctx.label}: ${ctx.parsed} (${p}%)`;
             }
@@ -271,7 +271,7 @@ async function loadFeatureEvents(sb, since30) {
     feedbackShown: {},
     feedbackSubmitted: {},
   };
-  (data || []).forEach(r => {
+  (sourceRows || []).forEach(r => {
     if (r.event_name === 'gift.modal_shown') {
       giftRatingByDay.giftShown[r.event_date] = (giftRatingByDay.giftShown[r.event_date] || 0) + r.count;
     }
@@ -562,9 +562,10 @@ async function loadFeatureEvents(sb, since30) {
       // Late catch = the alarm DID alert, but only after the real-time path failed —
       //   the user tapped a notification (notification_open) or the timed ETA fallback fired.
       const lateCatch = realTripSessions.filter(isLateTriggered).length;
-      const silentCertain = realTripSessions.filter(r => ['app_killed', 'stale_tracking'].includes(r.outcome)).length;
+      const silentCertain = realTripSessions.filter(isDefiniteSilentFailure).length;
+      const zombieUnverified = realTripSessions.filter(isZombieOrUnverifiedSilent).length;
       const openNoOutcome = realTripSessions.filter(r => !r.outcome).length;
-      const unclassified = Math.max(0, trueSuccessSummary.realTrips - trueSuccessSummary.successes - lateCatch - trigUnknown - silentCertain - dismissalUnverified - openNoOutcome);
+      const unclassified = Math.max(0, trueSuccessSummary.realTrips - trueSuccessSummary.successes - lateCatch - trigUnknown - silentCertain - zombieUnverified - dismissalUnverified - openNoOutcome);
 
       const certainSuccessRate = ringSummary.rate || 0;
       const lateRate = trueSuccessSummary.realTrips ? Math.round((lateCatch / trueSuccessSummary.realTrips) * 100) : 0;
@@ -592,8 +593,9 @@ async function loadFeatureEvents(sb, since30) {
         ${fRow('🟡 Late catch', lateCatch, trueSuccessSummary.realTrips, '#eab308')}
         ${fRow('❓ Trigger source לא מאומת', trigUnknown, trueSuccessSummary.realTrips, '#a3e635')}
         ${fRow('⏳ צלצל — מקור הסגירה לא מאומת', dismissalUnverified, trueSuccessSummary.realTrips, '#a3a3a3')}
-        ${fRow('🔴 ללא outcome — נספר ככשל', openNoOutcome, trueSuccessSummary.realTrips, '#ef4444')}
+        ${fRow('🟠 ללא outcome — לא מאומת', openNoOutcome, trueSuccessSummary.realTrips, '#f59e0b')}
         ${fRow('🔴 כשל שקט ודאי', silentCertain, trueSuccessSummary.realTrips, '#ef4444')}
+        ${fRow('🧟 זומבי / לא מאומת (12+ שע)', zombieUnverified, trueSuccessSummary.realTrips, '#a855f7')}
         ${fRow('⚪ אחר', unclassified, trueSuccessSummary.realTrips, '#64748b')}
         <div style="margin-top:12px;font-size:0.82rem">
           True Success Rate: <strong style="color:#10b981">${trueSuccessSummary.rate ?? '—'}%</strong>
@@ -994,9 +996,10 @@ async function loadDayOfWeek(sb, since30) {
   const successPct = summary.map(s => s.rate);
   const ringPct = ringSummary.map(s => s.rate);
   const latePct = dow.map(b => summarizeSessionRate(b.sessions, isLateTriggered).rate);
-  const silentPct = dow.map(b => summarizeSessionRate(b.sessions, r => ['app_killed', 'stale_tracking', 'open_stale'].includes(r.outcome)).rate);
+  const silentPct = dow.map(b => summarizeSessionRate(b.sessions, isDefiniteSilentFailure).rate);
+  const zombiePct = dow.map(b => summarizeSessionRate(b.sessions, isZombieOrUnverifiedSilent).rate);
   const otherPct = dow.map(b => summarizeSessionRate(b.sessions, r =>
-    !isTrueSuccessSession(r) && !isLateTriggered(r) && !['app_killed', 'stale_tracking', 'open_stale'].includes(r.outcome)
+    !isTrueSuccessSession(r) && !isLateTriggered(r) && !isDefiniteSilentFailure(r) && !isZombieOrUnverifiedSilent(r)
   ).rate);
   const totalSessions = summary.reduce((s, b) => s + b.realTrips, 0);
 
@@ -1081,7 +1084,8 @@ async function loadDayOfWeek(sb, since30) {
         datasets: [
           { label: '✅ True Success Rate', data: successPct, backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 2, stack: 's' },
           { label: '🟡 צלצל מאוחר', data: latePct, backgroundColor: 'rgba(245,158,11,0.85)', borderRadius: 2, stack: 's' },
-          { label: '🔴 כשל שקט', data: silentPct, backgroundColor: 'rgba(239,68,68,0.82)', borderRadius: 2, stack: 's' },
+          { label: '🔴 כשל שקט ודאי', data: silentPct, backgroundColor: 'rgba(239,68,68,0.82)', borderRadius: 2, stack: 's' },
+          { label: '🧟 זומבי / לא מאומת', data: zombiePct, backgroundColor: 'rgba(168,85,247,0.75)', borderRadius: 2, stack: 's' },
           { label: '⚪ אחר', data: otherPct, backgroundColor: 'rgba(100,116,139,0.7)', borderRadius: 2, stack: 's' },
         ]
       },

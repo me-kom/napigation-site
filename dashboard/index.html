@@ -124,13 +124,13 @@
       <h2>👤 משתמשים</h2>
       <div class="kpi-row">
         <div class="kpi"><div class="label">פעילים היום</div><div class="value" id="kpi-dau">—</div></div>
-        <div class="kpi"><div class="label">פעילים (30 יום)</div><div class="value" id="kpi-mau">—</div></div>
-        <div class="kpi"><div class="label">נאמנות יומית %</div><div class="value" id="kpi-stickiness">—</div><div class="sub">פעילים היום / חודש</div></div>
+        <div class="kpi"><div class="label">פעילים (<span class="period-label">כל התקופה</span>)</div><div class="value" id="kpi-mau">—</div></div>
+        <div class="kpi"><div class="label">נאמנות יומית %</div><div class="value" id="kpi-stickiness">—</div><div class="sub">פעילים היום / פעילים בתקופה</div></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>🔔 התראות (30 יום)</h2>
+      <h2>🔔 התראות (<span class="period-label">כל התקופה</span>)</h2>
       <div class="kpi-row">
         <div class="kpi"><div class="label">הופעלו</div><div class="value" id="kpi-enabled">—</div><div class="sub" id="kpi-enabled-scope"></div></div>
         <div class="kpi"><div class="label">צלצלו (sessions)</div><div class="value" id="kpi-triggered">—</div></div>
@@ -140,7 +140,7 @@
     </div>
 
     <div class="card">
-      <h2>📊 סיום התראה (30 יום)</h2>
+      <h2>📊 סיום התראה (<span class="period-label">כל התקופה</span>)</h2>
       <div class="kpi-row">
         <div class="kpi"><div class="label">כובו אחרי צלצול</div><div class="value" id="kpi-dismissed">—</div><div class="sub">✅<span id="kpi-dismissed-scope"></span></div></div>
         <div class="kpi"><div class="label">כובו ידנית</div><div class="value" id="kpi-toggled-off">—</div><div class="sub">👤 לפני שצלצל<span id="kpi-toggled-off-scope"></span></div></div>
@@ -153,21 +153,21 @@
       <div class="kpi-row">
         <div class="kpi"><div class="label">30 יום אחרונים</div><div class="value" id="kpi-last30-rev">—</div></div>
         <div class="kpi"><div class="label">סה"כ (נתוני אמת)</div><div class="value" id="kpi-total-rev">—</div></div>
-        <div class="kpi"><div class="label">הכנסה למשתמש</div><div class="value" id="kpi-arpu">—</div><div class="sub">הכנסה / פעילים חודשי</div></div>
+        <div class="kpi"><div class="label">הכנסה למשתמש (30 יום)</div><div class="value" id="kpi-arpu">—</div><div class="sub">הכנסת 30 יום / פעילים ב-30 יום</div></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>🗺️ תכונות (30 יום)</h2>
+      <h2>🗺️ תכונות (<span class="period-label">כל התקופה</span>)</h2>
       <div class="kpi-row">
         <div class="kpi"><div class="label">% מסלולים</div><div class="value" id="kpi-routes-pct">—</div></div>
         <div class="kpi"><div class="label">% החלפת צלצול</div><div class="value" id="kpi-ringtone-pct">—</div></div>
-        <div class="kpi"><div class="label">המרה (רוכשים/MAU)</div><div class="value" id="kpi-conv-rate">—</div></div>
+        <div class="kpi"><div class="label">המרה (רוכשים / פעילי 30 יום)</div><div class="value" id="kpi-conv-rate">—</div></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>🎯 התראה ראשונה (30 יום)</h2>
+      <h2>🎯 התראה ראשונה (<span class="period-label">כל התקופה</span>)</h2>
       <div id="first-alarm-kpi" class="kpi-row"><div class="loading">טוען...</div></div>
     </div>
   </div>
@@ -175,22 +175,22 @@
   <!-- Quick charts -->
   <div class="grid">
     <div class="card wide">
-      <h2>משתמשים יומיים — 30 יום</h2>
+      <h2>משתמשים יומיים — <span class="period-label">כל התקופה</span></h2>
       <p class="chart-desc">כמה מכשירים ייחודיים פתחו את האפליקציה בכל יום. <strong>מה לחפש:</strong> ירידה פתאומית = בעיית crash או הסרות, צמיחה עקבית = טוב.</p>
       <canvas id="chart-dau" height="70"></canvas>
     </div>
     <div class="card wide">
-      <h2>משתמשים חדשים ביום — 30 יום</h2>
+      <h2>משתמשים חדשים ביום — <span class="period-label">כל התקופה</span></h2>
       <p class="chart-desc">מכשירים שנראו לראשונה — מדד הצמיחה הגולמי. <strong>מה לחפש:</strong> האם קצב הצמיחה עולה, יורד, או קבוע?</p>
       <canvas id="chart-new-users" height="70"></canvas>
     </div>
     <div class="card wide">
-      <h2>📈 True Success Rate — מגמה יומית (30 יום)</h2>
+      <h2>📈 True Success Rate — מגמה יומית (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">מקור real-time מוכר מתוך <strong>real-trip sessions</strong>; ביטול עד 5 דקות מנוטרל, ביטול מאוחר ללא ראיית ring הוא כשל, וסגירה אחרי ring מוכר נשארת לא מאומתת כי מקור הסגירה אינו נאסף. זהו proxy תפעולי ואינו מוכיח מיקום או תזמון נכון. עמודות = נתון יומי · קו = ממוצע נע משוקלל של עד 7 ימים עם נתונים.</p>
       <canvas id="chart-success-trend" height="80"></canvas>
     </div>
     <div class="card wide">
-      <h2>🏗️ משפך שימוש — מהתקנה עד הצלחה (30 יום)</h2>
+      <h2>🏗️ משפך שימוש — מהתקנה עד הצלחה (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">מסע המשתמש החדש: <strong>פעיל → אישר הרשאת מיקום ברקע → יצר יעד ראשון → הפעיל התראה → קיבל צלצול בזמן אמת</strong>. הפער הגדול ביותר בין שלבים = נקודת הנשירה שכדאי לתקן. <span class="insight">⚠️ שלב ההרשאה נמדד רק במכשירים בגרסה ששולחת אירוע הרשאה (≈מ-1.2.0) — בקוהורט ישן הוא עשוי להיראות נמוך מהאמת.</span></p>
       <div id="funnel-overview" style="margin-top:8px"></div>
     </div>
@@ -219,7 +219,7 @@
     </div>
 
     <div class="card wide">
-      <h2>📲 התפלגות כניסות לאפליקציה (30 יום)</h2>
+      <h2>📲 התפלגות כניסות לאפליקציה (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">כמה פעמים כל מכשיר פתח את האפליקציה בפועל. <strong>מה לחפש:</strong> אם רוב המשתמשים הם בכניסה יחידה — עדיין אין הרגל שימוש. <span class="insight">Power users (20+ 🔥) = המשתמשים המעורבים ביותר.</span></p>
       <div id="app-open-freq-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-app-open-freq" height="160"></canvas>
@@ -238,13 +238,13 @@
     </div>
 
     <div class="card">
-      <h2>🌐 שימוש לפי שפה (30 יום)</h2>
+      <h2>🌐 שימוש לפי שפה (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">חלוקת המשתמשים הפעילים לפי שפת ממשק המכשיר. <strong>מה לחפש:</strong> אילו שפות מובילות בכלל, ואיך זה משתנה כשמפעילים פילוח מדינה למעלה.</p>
       <canvas id="chart-languages" height="160"></canvas>
     </div>
 
     <div class="card">
-      <h2>🏭 יצרני מכשירים (30 יום)</h2>
+      <h2>🏭 יצרני מכשירים (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">איזה יצרן נפוץ בין המשתמשים? <strong>מה לחפש:</strong> זה קובע אילו יצרנים חשוב לבדוק בגרף שיעור ההצלחה למטה.</p>
       <canvas id="chart-manufacturers" height="160"></canvas>
     </div>
@@ -300,8 +300,8 @@
   <div class="grid">
 
     <div class="card">
-      <h2>🔔 פאנל תוצאות (30 יום)</h2>
-      <p class="chart-desc">כמה פעמים כל אירוע קרה ב-30 יום. <strong>מה לחפש:</strong> &quot;צלצלו&quot; אמורה להיות גדולה. אם &quot;כובו ידנית&quot; גדולה בהרבה — משתמשים מבטלים לפני שהגיעו. &quot;פג זמן&quot; גדול = בעיה בזיהוי מיקום.</p>
+      <h2>🔔 פאנל תוצאות (<span class="period-label">כל התקופה</span>)</h2>
+      <p class="chart-desc">כמה פעמים כל אירוע קרה ב<span class="period-label">כל התקופה</span>. <strong>מה לחפש:</strong> &quot;צלצלו&quot; אמורה להיות גדולה. אם &quot;כובו ידנית&quot; גדולה בהרבה — משתמשים מבטלים לפני שהגיעו. &quot;פג זמן&quot; גדול = בעיה בזיהוי מיקום.</p>
       <canvas id="chart-funnel" height="160"></canvas>
     </div>
 
@@ -319,14 +319,14 @@
     </div>
 
     <div class="card wide">
-      <h2>👑 Free vs. Paid — מעורבות לפי סטטוס מנוי (30 יום)</h2>
+      <h2>👑 Free vs. Paid — מעורבות לפי סטטוס מנוי (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">השוואת True Success ו-real-time ring rate בין free ל-paid, לצד sessions ממוצעים למכשיר.</p>
       <div id="paid-vs-free-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-paid-vs-free" height="100"></canvas>
     </div>
 
     <div class="card wide">
-      <h2>📈 True Success Rate יומי — 30 יום</h2>
+      <h2>📈 True Success Rate יומי — <span class="period-label">כל התקופה</span></h2>
       <p class="chart-desc"><strong>המדד הכי חשוב:</strong> האם האפליקציה משתפרת או מתדרדרת? <span class="insight">🎯 מעל 70% = תקין · מתחת ל-50% = בעיה קריטית.</span> ירידה חדה = באג בגרסה חדשה. עמודות = נתון יומי · קו = ממוצע נע 7 ימים.</p>
       <canvas id="chart-success-trend-alarms" height="80"></canvas>
     </div>
@@ -371,7 +371,7 @@
     </div>
 
     <div class="card wide">
-      <h2>🔔 תוצאות הפעלת התראה — 30 יום <span class="badge green">פעיל מ-13.5.2026</span></h2>
+      <h2>🔔 תוצאות הפעלת התראה — <span class="period-label">כל התקופה</span> <span class="badge green">פעיל מ-13.5.2026</span></h2>
       <div id="first-alarm-kpi-alarms" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px"></div>
       <table id="table-sessions">
         <thead><tr><th>תוצאה</th><th>כמות</th><th>%</th></tr></thead>
@@ -386,14 +386,14 @@
     </div>
 
     <div class="card wide">
-      <h2>📊 תדירות שימוש — כמה התראות מפעיל כל משתמש? (30 יום)</h2>
+      <h2>📊 תדירות שימוש — כמה התראות מפעיל כל משתמש? (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">כמה sessions הפעיל כל מכשיר. <strong>מה לחפש:</strong> אם רוב המשתמשים עם session יחיד — בעיית שימור. <span class="insight">Power users (20+ 🔥) = ליבת המנויים הפוטנציאליים.</span></p>
       <div id="alarm-freq-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-alarm-freq" height="90"></canvas>
     </div>
 
     <div class="card wide">
-      <h2>⚠️ איתחולי רקע — כמה פעמים Android עצר מעקב מיקום (30 יום)</h2>
+      <h2>⚠️ איתחולי רקע — כמה פעמים Android עצר מעקב מיקום (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">איתחולים מוצגים גם בכמות וגם <strong>מנורמל ל-100 הפעלות התראה</strong> בכל יום. <strong>מה לחפש:</strong> עלייה ב-<code>watchdog/100 enabled</code> מעידה על רגרסיית אמינות, גם אם מספר המשתמשים גדל.</p>
       <div id="watchdog-kpis" class="kpi-row" style="margin-bottom:12px"></div>
       <canvas id="chart-watchdog" height="80"></canvas>
@@ -407,13 +407,13 @@
     </div>
 
     <div class="card wide">
-      <h2>🔕 כשלים שקטים — מה קרה להתראה? (30 יום)</h2>
+      <h2>🔕 כשלים שקטים — מה קרה להתראה? (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">
         מתוך כל ה-sessions שהופעלו: כמה <strong>צלצלו אוטומטית ברקע</strong>?
         כמה <strong>צלצלו רק כי המשתמש פתח את האפליקציה</strong>?
         כמה <strong>לא צלצלו כלל</strong>?
         <span class="insight">ℹ️ <code>trigger_source</code> נאסף החל מ-~29.5.2026 (גרסאות 1.2.x). sessions ישנים יותר מוצגים כ"מקור לא ידוע" —
-        ראה את ה-KPI "Known source" למטה למעקב אחר שיעור הסיווג. <strong>🔴 ודאי שקט = app_killed + open_stale</strong>.</span>
+        ראה את ה-KPI "Known source" למטה למעקב אחר שיעור הסיווג. <strong>🔴 כשל שקט ודאי = app_killed טכני (עם תנועה, &lt;12 שע) + stale_tracking לא־נטוש בלבד. 🧟 app_killed/open_stale בני 12+ שע הם זומבי/לא־מאומת, לא כשל ודאי</strong>.</span>
       </p>
       <div id="reliability-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-reliability" height="90"></canvas>
@@ -423,7 +423,7 @@
 
       <div id="reliability-detail" style="display:none;margin-top:20px">
         <div style="height:1px;background:#1e293b;margin-bottom:16px"></div>
-        <h3 style="font-size:0.8rem;color:#64748b;margin:0 0 10px;text-transform:uppercase;letter-spacing:0.05em">🔬 פירוט כשלים שקטים (app_killed + open_stale)</h3>
+        <h3 style="font-size:0.8rem;color:#64748b;margin:0 0 10px;text-transform:uppercase;letter-spacing:0.05em">🔬 פירוט כשלים שקטים ודאיים (app_killed טכני + stale_tracking)</h3>
         <p style="font-size:0.72rem;color:#475569;margin:0 0 16px">
           · <strong>משך</strong>: עבור app_killed — הזמן שעבר עד שהמשתמש פתח שוב את האפליקציה (לא משך הנסיעה עצמה).
           · <strong>הרשאות</strong>: נאספות החל מה-build הבא — יופיעו בקרוב.
@@ -452,7 +452,7 @@
     </div>
 
     <div class="card wide">
-      <h2>📡 משפך "מתקרב ליעד" — כמה notification הפכה לצלצול? (30 יום)</h2>
+      <h2>📡 משפך "מתקרב ליעד" — כמה notification הפכה לצלצול? (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">המשפך מוצג לפי <strong>רמות ודאות</strong> מתוך <code>alarm_sessions</code>: הצלחה ודאית ברקע, הצלחה במקור לא ידוע, כשל שקט ודאי, ולא מסווג. <strong>מה לחפש:</strong> <span class="insight">אם "מקור לא ידוע" גבוה — בעיית טלמטריה. אם "כשל שקט ודאי" עולה — בעיית אמינות ברקע.</span></p>
       <div id="approaching-funnel-bars" style="margin-top:12px"><div class="loading">טוען...</div></div>
     </div>
@@ -473,8 +473,8 @@
       <div class="kpi"><div class="label">סה"כ הכנסות</div><div class="value" id="rev-total">—</div><div class="sub">נתוני אמת</div></div>
       <div class="kpi"><div class="label">30 יום אחרונים</div><div class="value" id="rev-last30">—</div></div>
       <div class="kpi"><div class="label">רוכשים ייחודיים</div><div class="value" id="kpi-buyers">—</div></div>
-      <div class="kpi"><div class="label">המרה (רוכשים / פעילים)</div><div class="value" id="rev-conv">—</div></div>
-      <div class="kpi"><div class="label">הכנסה למשתמש (30 יום)</div><div class="value" id="rev-arpu">—</div><div class="sub">הכנסה / פעילים חודשי</div></div>
+      <div class="kpi"><div class="label">המרה (רוכשים / פעילי 30 יום)</div><div class="value" id="rev-conv">—</div></div>
+      <div class="kpi"><div class="label">הכנסה למשתמש (30 יום)</div><div class="value" id="rev-arpu">—</div><div class="sub">הכנסת 30 יום / פעילים ב-30 יום</div></div>
     </div>
   </div>
 
@@ -513,7 +513,7 @@
   </div>
 
   <div class="card wide" style="margin-top:20px">
-    <h2>🛒 משפך המרה — שדרוג ותמיכה (30 יום)</h2>
+    <h2>🛒 משפך המרה — שדרוג ותמיכה (<span class="period-label">כל התקופה</span>)</h2>
     <p class="chart-desc">
       כמה משתמשים הגיעו לעמוד הרכישה/התמיכה, וכמה אשכרה עשו שם משהו.
       <strong>מה לחפש:</strong> אחוז המרה נמוך מ-5% = כנראה ה-paywall לא משכנע מספיק.
@@ -530,7 +530,7 @@
   <div class="grid">
 
     <div class="card wide">
-      <h2>Top Events — 30 יום</h2>
+      <h2>Top Events — <span class="period-label">כל התקופה</span></h2>
       <table id="table-events">
         <thead><tr><th>Event</th><th>סה"כ</th><th>ממוצע יומי</th></tr></thead>
         <tbody id="tbody-events"><tr><td colspan="3" class="loading">טוען...</td></tr></tbody>
@@ -538,7 +538,7 @@
     </div>
 
     <div class="card wide">
-      <h2>🗺️ מסלולים vs. מיקומים — אימוץ לאורך 30 יום</h2>
+      <h2>🗺️ מסלולים vs. מיקומים — אימוץ לאורך <span class="period-label">כל התקופה</span></h2>
       <div class="kpi-row" style="margin-bottom:16px">
         <div class="kpi"><div class="label">% מסלולים (7 ימים אחרונים)</div><div class="value" id="kpi-route-recent">—</div></div>
         <div class="kpi"><div class="label">% מסלולים (תחילת תקופה)</div><div class="value" id="kpi-route-early">—</div></div>
@@ -548,7 +548,7 @@
     </div>
 
     <div class="card wide">
-      <h2>📊 עומק שימוש — Device Reach לפי תדירות sessions (30 יום)</h2>
+      <h2>📊 עומק שימוש — Device Reach לפי תדירות sessions (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">אחוז המכשירים בכל bucket עם לפחות צלצול real-time אחד, מתוך המכשירים באותו bucket. זהו device reach, לא שיעור הצלחה לנסיעה.</p>
       <canvas id="chart-engagement-depth" height="100"></canvas>
       <div style="font-size:0.75rem;color:#475569;margin-top:10px">
@@ -581,13 +581,13 @@
     </div>
 
     <div class="card wide">
-      <h2>🚦 משפך יצירה — אחוז השלמה (30 יום)</h2>
+      <h2>🚦 משפך יצירה — אחוז השלמה (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">כמה מהמשתמשים שפתחו טופס יצירת יעד/מסלול <strong>בסוף שמרו</strong>? <span class="insight">נטישה גבוהה מ-60% = בעיית UX בטופס היצירה.</span></p>
       <div id="creation-funnel-bars" style="margin-top:8px"></div>
     </div>
 
     <div class="card wide">
-      <h2>🎁⭐ מתנה ודירוג — חשיפה והתנהגות (30 יום)</h2>
+      <h2>🎁⭐ מתנה ודירוג — חשיפה והתנהגות (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">האם המשתמשים באמת מגיעים למסכי <strong>מתנה</strong> ו<strong>דירוג</strong>, ומה הם עושים שם? <strong>מה לחפש:</strong> הרבה חשיפות אבל מעט תגובה = מסר חלש; מעט מעבר לפידבק = נוסח "לא מרוצה" לא ברור.</p>
       <div id="gift-rating-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-gift-rating-trend" height="90"></canvas>
@@ -596,14 +596,14 @@
     </div>
 
     <div class="card wide">
-      <h2>📡 GPS Speed Null — תדירות GPS חלש (30 יום)</h2>
+      <h2>📡 GPS Speed Null — תדירות GPS חלש (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc"><code>gps.speed_null</code> יורה כשה-GPS מחזיר מהירות null — מעיד על GPS לא אמין ברקע. <strong>מה לחפש:</strong> ריכוז גבוה ביום מסוים = גרסה שפגעה ב-GPS. נפוץ ב-Samsung/Xiaomi שמגבילים GPS ברקע.</p>
       <div id="gps-null-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-gps-null" height="80"></canvas>
     </div>
 
     <div class="card wide">
-      <h2>🧭 GPS Update Gap — זיהוי קפיצות בעדכוני רקע (30 יום)</h2>
+      <h2>🧭 GPS Update Gap — זיהוי קפיצות בעדכוני רקע (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc"><code>gps.update_gap_detected</code> יורה כשיש פער חריג בין callbacks של GPS ברקע. <strong>מה לחפש:</strong> עלייה עקבית מצביעה על הגבלת רקע אגרסיבית (Doze/Battery Saver) או רגרסיה בלולאת המעקב.</p>
       <div id="gps-gap-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <div id="gps-gap-alert" style="display:none;margin:8px 0 10px;padding:8px 10px;border-radius:8px;font-size:0.78rem"></div>
@@ -860,7 +860,7 @@
 
   <div class="grid">
     <div class="card wide">
-      <h2>📊 אימוץ פיצ'רים — אחוז המשתמשים שהשתמשו בכל פיצ'ר (30 יום)</h2>
+      <h2>📊 אימוץ פיצ'רים — אחוז המשתמשים שהשתמשו בכל פיצ'ר (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">
         כל עמודה = אחוז המכשירים הפעילים שהשתמשו בפיצ'ר לפחות פעם אחת (reach).
         <span class="insight">מה לומדים: פיצ'רים בראש = ה-core שכולם נוגעים בו; פיצ'רים בתחתית = אימוץ נמוך — או שהם מוסתרים/לא מובנים, או שאין בהם צורך. זה הסיגנל הישיר ל<strong>אימוץ</strong>.</span>
@@ -870,7 +870,7 @@
     </div>
 
     <div class="card wide">
-      <h2>🎯 שימוש חוזר ביעדים — ספרייה שמורה מול חד-פעמי (30 יום)</h2>
+      <h2>🎯 שימוש חוזר ביעדים — ספרייה שמורה מול חד-פעמי (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">
         איך משתמשים מנהלים יעדים: <strong>שמירה לספרייה</strong> ושימוש חוזר, מול יצירה <strong>חד-פעמית</strong> בכל נסיעה.
         <span class="insight">מה לומדים: יחס שימוש-חוזר גבוה ו-% גבוה של "ספריית יעדים" = המשתמשים הפכו את האפליקציה לכלי יומיומי (סיגנל <strong>Product-Market Fit</strong>). הרבה "חד-פעמי בלבד" = שימוש מזדמן וסיכון נטישה.</span>
@@ -880,14 +880,14 @@
     </div>
 
     <div class="card wide">
-      <h2>🧩 רוחב שימוש — כמה פיצ'רים שונים לכל משתמש (30 יום)</h2>
+      <h2>🧩 רוחב שימוש — כמה פיצ'רים שונים לכל משתמש (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">התפלגות מספר סוגי האירועים הייחודיים שכל מכשיר הפעיל. <strong>מה לחפש:</strong> הרבה משתמשים עם פיצ'ר אחד בלבד = אימוץ רדוד; זנב ארוך של רוחב גבוה = משתמשי-עומק.</p>
       <div id="behavior-breadth-kpis" class="kpi-row" style="margin-bottom:16px"></div>
       <canvas id="chart-behavior-breadth" height="90"></canvas>
     </div>
 
     <div class="card wide">
-      <h2>🔁 דביקות פיצ'רים — האם חוזרים אליהם? (30 יום)</h2>
+      <h2>🔁 דביקות פיצ'רים — האם חוזרים אליהם? (<span class="period-label">כל התקופה</span>)</h2>
       <p class="chart-desc">
         לכל פיצ'ר: כמה משתמשים אימצו אותו, ממוצע שימושים לכל משתמש, ואחוז ה<strong>חוזרים</strong> (השתמשו יותר מפעם אחת).
         <span class="insight">מה לומדים: פיצ'ר עם אימוץ גבוה אבל אחוז חוזרים נמוך = שימושיות חלשה — ניסו פעם ולא חזרו. אחוז חוזרים גבוה = הפיצ'ר באמת עובד ומספק ערך. זה הסיגנל ל<strong>שימושיות</strong>.</span>

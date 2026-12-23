@@ -1,5 +1,9 @@
 {
   "rewrites": [
+    { "source": "/delete-account", "destination": "/delete-account.html" },
+    { "source": "/delete-account/", "destination": "/delete-account.html" },
+    { "source": "/he/delete-account", "destination": "/he/delete-account.html" },
+    { "source": "/he/delete-account/", "destination": "/he/delete-account.html" },
     { "source": "/dashboard", "destination": "/dashboard/index.html" },
     { "source": "/dashboard/", "destination": "/dashboard/index.html" },
     { "source": "/dashboard/auth", "destination": "/dashboard/auth.html" },

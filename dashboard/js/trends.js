@@ -925,7 +925,7 @@ async function loadPlatformSuccess(sb, since30) {
 //   • late catch = DID alert, but only when the user tapped a notification or via the timed ETA
 //                  fallback (trigger_source notification_open / eta_fallback).
 //                  A rise here means the background task is FREEZING/being killed (e.g. Android 12+).
-//   • silent     = never rang in real-time (app_killed / stale_tracking / open_stale) — a true miss,
+//   • silent     = definite silent failure only (technical app_killed / non-abandoned stale_tracking),
 //                  EXCEPT abandoned sessions (enabled then never travelled) which the 24h stale-cron
 //                  closed as app_killed; those go to their own 'killed' band (outcome UNKNOWN, not a
 //                  confirmed miss and not a confirmed success — the cron-close carries no GPS data).
@@ -940,8 +940,8 @@ function classifyReliability(r) {
   if (classifyUserCancelledSession(r) === 'dismissal_unverified') return 'dismissal_unverified';
   if (isLateTriggered(r)) return 'late';
   if (r.outcome === 'triggered') return 'unverified';
-  if (isAbandonedStaleSession(r)) return 'killed';     // 24h-cron abandoned/killed — outcome unknown
-  if (RELIABILITY_SILENT_OUTCOMES.has(r.outcome)) return 'silent';
+  if (isZombieOrUnverifiedSilent(r)) return 'killed';  // 12h+ zombie / no evidence — outcome unknown
+  if (isDefiniteSilentFailure(r)) return 'silent';
   return 'other';
 }
 

@@ -157,6 +157,50 @@ function isAbandonedStaleSession(r) {
   return h != null && h >= ABANDONED_STALE_MIN_HOURS;
 }
 
+// THE single definition of a definite silent failure, used by every chart/KPI.
+// app_killed counts only with movement evidence and <12h lifetime (technical kill);
+// app_killed/stale_tracking at 12h+ is a zombie/abandoned session — unverified, never
+// a definite failure. open_stale (no outcome, 12h+) is likewise unverified.
+function isDefiniteSilentFailure(r) {
+  if (!r) return false;
+  if (r.outcome === 'app_killed') return classifyAppKilledSession(r) === 'technical_kill';
+  if (r.outcome === 'stale_tracking') return !isAbandonedStaleSession(r);
+  return false;
+}
+function isZombieOrUnverifiedSilent(r) {
+  if (!r) return false;
+  if (r.outcome === 'app_killed') return classifyAppKilledSession(r) !== 'technical_kill';
+  if (r.outcome === 'stale_tracking') return isAbandonedStaleSession(r);
+  if (r.outcome === 'open_stale') return true;
+  return false;
+}
+
+// Period label for titles: loaders receive the selected filter start (historically
+// misnamed since30), so titles must name the selected period, not a fixed 30 days.
+function dashboardPeriodLabel() {
+  return typeof getDateScopeLabel === 'function' ? getDateScopeLabel() : 'כל התקופה';
+}
+function updatePeriodLabels() {
+  if (typeof document === 'undefined' || !document.querySelectorAll) return;
+  document.querySelectorAll('.period-label').forEach(el => { el.textContent = dashboardPeriodLabel(); });
+}
+
+// Format a km value exactly once. Callers pass a number (or null); never a
+// pre-formatted "1.23 ק\"מ" string, which Number() turned into NaN.
+function formatKm(value, signed = false) {
+  const n = Number(value);
+  if (value == null || !Number.isFinite(n)) return '—';
+  return `${signed && n >= 0 ? '+' : ''}${n.toFixed(2)} ק"מ`;
+}
+
+// Toggle-off events can repeat per destination, so off/created is a ratio of
+// events per creation (can exceed 1), never a percentage of destinations.
+function toggleOffEventsPerCreation(offEvents, creations) {
+  if (!creations) return null;
+  const ratio = offEvents / creations;
+  return Number.isFinite(ratio) ? ratio : null;
+}
+
 // Dashboard-only split for app_killed: one is a genuine technical failure during motion,
 // the other is an abandoned/stale session that never travelled and was closed later by cron.
 function classifyAppKilledSession(r) {
@@ -541,6 +585,11 @@ if (typeof module !== 'undefined' && module.exports) {
     hasMovementEvidence,
     isAbandonedStaleSession,
     classifyAppKilledSession,
+    isDefiniteSilentFailure,
+    isZombieOrUnverifiedSilent,
+    dashboardPeriodLabel,
+    formatKm,
+    toggleOffEventsPerCreation,
     buildVersionFirstSeen,
     partitionReleaseSessions,
     loadGlobalAlarmSessionHistory,
