@@ -7,8 +7,8 @@
 (function () {
   const CORE = [
     { id: 'kpi-dau', label: '👤 פעילים היום' },
-    { id: 'kpi-mau', label: '👤 פעילים (30 יום)' },
-    { id: 'kpi-triggered', label: '🔔 צלצלו (30 יום)' },
+    { id: 'kpi-mau', label: '👤 פעילים', period: true },
+    { id: 'kpi-triggered', label: '🔔 צלצלו', period: true },
     { id: 'kpi-session-success', label: '✅ True Success Rate', kind: 'trueSuccess' },
     { id: 'kpi-last30-rev', label: '💰 הכנסות (30 יום)' },
     { id: 'kpi-stickiness', label: '📌 נאמנות יומית %' },
@@ -46,7 +46,8 @@
       if (status.icon === '🔴' || status.icon === '🟡') {
         problems.push(`${status.icon} <strong>${item.label}</strong>: ${raw} — ${status.note}`);
       }
-      return `<div class="kpi"><div class="label">${status.icon} ${item.label}</div>` +
+      const label = item.period && typeof dashboardPeriodLabel === 'function' ? `${item.label} (${dashboardPeriodLabel()})` : item.label;
+      return `<div class="kpi"><div class="label">${status.icon} ${label}</div>` +
         `<div class="value">${raw || '—'}</div><div class="sub">${status.note}</div></div>`;
     });
     wrap.innerHTML = tiles.join('');

@@ -84,28 +84,55 @@ async function loadConversionFunnel(sb, since30) {
     </div>`;
 }
 
+const REVENUE_CHARTS = ['chart-rev-cumulative', 'chart-rev-daily', 'chart-products', 'chart-renewal-ratio', 'chart-churn', 'chart-arpu-trend'];
+function showRevenueEmpty(message) {
+  ['kpi-total-rev', 'kpi-last30-rev', 'rev-total', 'rev-last30'].forEach(id => setText(id, '₪0'));
+  ['kpi-conv-rate', 'kpi-arpu', 'rev-conv', 'rev-arpu'].forEach(id => setText(id, '—'));
+  setText('kpi-buyers', 0);
+  REVENUE_CHARTS.forEach(id => showEmptyState(id, message));
+}
 async function loadRevenue(sb, mauCount = 0) {
   const { data, error } = await rpcRevenueEvents(sb, DATA_START_DATE + 'T00:00:00Z', 'PRODUCTION', 10000);
+  const errEl = document.getElementById('revenue-error');
 
   if (error) {
-    const errEl = document.getElementById('revenue-error');
-    if (errEl) errEl.style.display = 'block';
+    if (errEl) {
+      errEl.style.display = 'block';
+      errEl.textContent = '⚠️ נתוני ההכנסות לא נטענו: ' + (error.message || 'שגיאה לא ידועה')
+        + ' — אין להסיק שההכנסה היא אפס.';
+    }
+    REVENUE_CHARTS.forEach(id => showEmptyState(id, 'נתוני הכנסות לא נטענו — ראו הודעת השגיאה למעלה'));
     return;
   }
-  if (!data?.length) return;
+  if (errEl) errEl.style.display = 'none';
+  if (!data?.length) {
+    showRevenueEmpty('אין אירועי הכנסה (PRODUCTION) עדיין — הטאב תקין, פשוט אין רכישות רשומות');
+    return;
+  }
 
   const sorted = [...data].sort((a, b) => (a.occurred_at || '').localeCompare(b.occurred_at || ''));
   const PURCHASE_TYPES = ['INITIAL_PURCHASE', 'RENEWAL', 'NON_RENEWING_PURCHASE'];
   const purchases = sorted.filter(r => PURCHASE_TYPES.includes(r.event_type));
 
   const totalRevenue = purchases.reduce((s, r) => s + (r.price_in_currency || 0), 0);
-  const since30 = DATA_START_DATE;
+  // "30 יום אחרונים" means exactly that, regardless of the dashboard date filter.
+  const since30 = dateNDaysAgo(30);
   const last30 = purchases.filter(r => r.occurred_at >= since30 + 'T00:00:00Z');
   const last30Rev = last30.reduce((s, r) => s + (r.price_in_currency || 0), 0);
   const uniqueBuyers = new Set(data.filter(r => r.event_type === 'INITIAL_PURCHASE').map(r => r.rc_user_id)).size;
-  const mau = mauCount || 1;
-  const convRate = mau > 1 ? pct(uniqueBuyers, mau) : '—';
-  const arpu = mau > 1 ? '₪' + (last30Rev / mau).toFixed(2) : '—';
+  // Denominator for 30-day conversion/ARPU: distinct active devices in the same
+  // trailing 30 days (data-quality/OS scope applied), not the selected period.
+  let active30 = 0;
+  const { data: activeRows, error: activeErr } = await fetchAllRows(() => sb
+    .from('device_daily_active')
+    .select('device_id_anon, event_date')
+    .gte('event_date', since30));
+  if (!activeErr && activeRows) {
+    const scoped = FILTERED_DEVICE_IDS ? applyOSFilter(activeRows) : activeRows;
+    active30 = new Set(scoped.map(r => r.device_id_anon)).size;
+  }
+  const convRate = active30 > 0 ? pct(uniqueBuyers, active30) : '—';
+  const arpu = active30 > 0 ? '₪' + (last30Rev / active30).toFixed(2) : '—';
 
   // Overview tab KPIs
   setText('kpi-total-rev',  '₪' + totalRevenue.toFixed(0));
@@ -374,7 +401,7 @@ async function loadEngagementDepth(sb, since30) {
       plugins: { legend: { display: false } },
       scales: {
         x: { ticks: { color: '#94a3b8' }, grid: { color: '#1a1f30' },
-             title: { display: true, text: 'sessions למכשיר (30 יום)', color: '#64748b', font: { size: 10 } } },
+             title: { display: true, text: `sessions למכשיר (${dashboardPeriodLabel()})`, color: '#64748b', font: { size: 10 } } },
         y: { position: 'right', ticks: { color: '#64748b', callback: v => v + '%' }, grid: { color: '#1a1f30' }, beginAtZero: true, max: 100 },
       }
     }
@@ -462,11 +489,11 @@ async function loadEngagementDepth(sb, since30) {
     triggerKpi.innerHTML = [
       ['🗺️ מסלול', routeMedianKm, '#6366f1'],
       ['📍 ישיר', directMedianKm, '#3b82f6'],
-      ['הפרש', deltaKm != null ? `${deltaKm >= 0 ? '+' : ''}${deltaKm.toFixed(2)} ק"מ` : '—', deltaKm != null && deltaKm >= 0 ? '#10b981' : '#f59e0b'],
-    ].map(([label, value, color]) => `
+      ['הפרש', deltaKm, deltaKm != null && deltaKm >= 0 ? '#10b981' : '#f59e0b', true],
+    ].map(([label, value, color, signed]) => `
       <div class="kpi">
         <div class="label">${label}</div>
-        <div class="value" style="font-size:1.25rem;color:${color}">${value == null ? '—' : `${Number(value).toFixed(2)} ק"מ`}</div>
+        <div class="value" style="font-size:1.25rem;color:${color}">${formatKm(value, !!signed)}</div>
         <div class="sub">median trigger distance</div>
       </div>
     `).join('');

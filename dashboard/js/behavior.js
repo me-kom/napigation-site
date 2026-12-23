@@ -443,7 +443,7 @@ async function loadBehavior(sb, since30) {
   const reuseKpiEl = document.getElementById('destination-reuse-kpis');
   if (reuseKpiEl) {
     reuseKpiEl.innerHTML = [
-      { label: 'סך פעולות יעד', value: totalActions, sub: '30 יום' },
+      { label: 'סך פעולות יעד', value: totalActions, sub: dashboardPeriodLabel() },
       { label: 'יחס שימוש חוזר', value: createCount ? (reuseCount / createCount).toFixed(1) + '×' : '—', sub: 'הפעלות על שמור ÷ יצירות חדשות', color: '#22c55e' },
       { label: '% עם ספריית יעדים', value: usersAny ? pct(libraryDevices.size, usersAny) : '—', sub: 'יצרו או הפעילו יעד שמור', color: '#3b82f6' },
       { label: '% חד-פעמי בלבד', value: usersAny ? pct(adhocOnly, usersAny) : '—', sub: 'רק חיפוש/ניווט מהיר', color: '#f59e0b' },
@@ -533,7 +533,9 @@ async function loadStoreMetrics(sb, since30) {
   const RATE_CANVASES = ['chart-store-crash', 'chart-store-anr', 'chart-store-wakeup', 'chart-store-wakelock'];
   const ALL_CANVASES = [...RATE_CANVASES, 'chart-store-installs', 'chart-store-rating'];
 
-  const { data, error } = await rpcStoreMetrics(sb, since30, 'google_play', 100000);
+  // Fetch full history so "latest" KPIs survive a narrow date filter; the
+  // installs-in-range KPI below still respects the selected period.
+  const { data, error } = await rpcStoreMetrics(sb, DATA_START_DATE, 'google_play', 100000);
 
   if (error) {
     if (empEl) { empEl.style.display = ''; empEl.textContent = '⚠️ שגיאה בקריאת store_metrics: ' + error.message + ' — ודא שה-migration 20260626000000_create_store_metrics.sql הורץ.'; }
@@ -549,7 +551,7 @@ async function loadStoreMetrics(sb, since30) {
     ALL_CANVASES.forEach(id => showEmptyState(id, 'אין נתונים עדיין — הרץ את scripts/loadStoreMetrics.js'));
     return;
   }
-  if (empEl) empEl.style.display = 'none';
+  // (stale banner is set below, once per-metric last dates are known)
 
   // ── אגרגציה: metric → (date → value) ──
   // מדדי rate/rating ממוצעים; מדדי count מסוכמים (לרוב שורה אחת ליום).
@@ -577,10 +579,42 @@ async function loadStoreMetrics(sb, since30) {
     const s = seriesOf(metric);
     return s.values.length ? s.values[s.values.length - 1] : null;
   };
-  const totalOf = (metric) => {
-    const s = seriesOf(metric);
-    return s.values.reduce((a, b) => a + b, 0);
+  const latestDateOf = (...metrics) => {
+    const dates = metrics.flatMap(m => seriesOf(m).labels);
+    return dates.length ? dates.sort()[dates.length - 1] : null;
   };
+  const { endDate } = getDateRange();
+  const totalInRangeOf = (metric) => {
+    const s = seriesOf(metric);
+    return s.labels.reduce((sum, d, i) =>
+      sum + (d >= since30 && (!endDate || d <= endDate) ? s.values[i] : 0), 0);
+  };
+  const ageDays = (dateStr) => dateStr
+    ? Math.floor((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(dateStr)) / 86400000)
+    : null;
+  const freshnessSub = (dateStr) => {
+    if (!dateStr) return 'אין נתונים';
+    const age = ageDays(dateStr);
+    return age > 7 ? `⚠️ מיושן — עודכן ${dateStr} (לפני ${age} ימים)` : `עודכן ${dateStr}`;
+  };
+  // Stale banner: name every metric family whose newest row is >7 days old.
+  if (empEl) {
+    const families = [
+      ['Crash/ANR', latestDateOf('crash_rate', 'anr_rate')],
+      ['דירוגים', latestDateOf('rating_total_avg', 'rating_avg', 'review_avg')],
+      ['התקנות', latestDateOf('installs', 'uninstalls')],
+      ['Wakeups/wakelocks', latestDateOf('excessive_wakeup_rate', 'stuck_wakelock_rate')],
+    ];
+    const stale = families.filter(([, d]) => d && ageDays(d) > 7);
+    if (stale.length) {
+      empEl.style.display = '';
+      empEl.textContent = '⚠️ נתוני חנות מיושנים — לא מתעדכנים: '
+        + stale.map(([name, d]) => `${name} עד ${d}`).join(' · ')
+        + '. הערכים למטה הם האחרונים שנקלטו, לא המצב היום. יש להריץ מחדש את scripts/loadStoreMetrics.js.';
+    } else {
+      empEl.style.display = 'none';
+    }
+  }
   const fmtDate = (d) => d.slice(5); // MM-DD
 
   // ── KPIs ──
@@ -588,14 +622,14 @@ async function loadStoreMetrics(sb, since30) {
     const crash = latestOf('crash_rate');
     const anr = latestOf('anr_rate');
     const rating = latestOf('rating_total_avg') ?? latestOf('rating_avg') ?? latestOf('review_avg');
-    const installs = totalOf('installs');
-    const uninstalls = totalOf('uninstalls');
+    const installs = totalInRangeOf('installs');
+    const uninstalls = totalInRangeOf('uninstalls');
     const net = installs - uninstalls;
     const kpis = [
-      crash !== null ? { label: '💥 Crash rate (אחרון)', value: (crash * 100).toFixed(2) + '%', color: crash <= 0.01 ? '#10b981' : crash <= 0.02 ? '#f59e0b' : '#ef4444' } : null,
-      anr !== null ? { label: '🧊 ANR rate (אחרון)', value: (anr * 100).toFixed(2) + '%', color: anr <= 0.005 ? '#10b981' : anr <= 0.01 ? '#f59e0b' : '#ef4444' } : null,
-      rating !== null ? { label: '⭐ דירוג', value: rating.toFixed(2), color: rating >= 4 ? '#10b981' : rating >= 3 ? '#f59e0b' : '#ef4444' } : null,
-      installs > 0 || uninstalls > 0 ? { label: '📥 התקנות בטווח', value: Math.round(installs).toLocaleString('he-IL'), sub: `נטו ${net >= 0 ? '+' : ''}${Math.round(net).toLocaleString('he-IL')}`, color: '#3b82f6' } : null,
+      crash !== null ? { label: '💥 Crash rate (אחרון)', value: (crash * 100).toFixed(2) + '%', sub: freshnessSub(latestDateOf('crash_rate')), color: crash <= 0.01 ? '#10b981' : crash <= 0.02 ? '#f59e0b' : '#ef4444' } : null,
+      anr !== null ? { label: '🧊 ANR rate (אחרון)', value: (anr * 100).toFixed(2) + '%', sub: freshnessSub(latestDateOf('anr_rate')), color: anr <= 0.005 ? '#10b981' : anr <= 0.01 ? '#f59e0b' : '#ef4444' } : null,
+      rating !== null ? { label: '⭐ דירוג', value: rating.toFixed(2), sub: freshnessSub(latestDateOf('rating_total_avg', 'rating_avg', 'review_avg')), color: rating >= 4 ? '#10b981' : rating >= 3 ? '#f59e0b' : '#ef4444' } : null,
+      installs > 0 || uninstalls > 0 ? { label: `📥 התקנות (${dashboardPeriodLabel()})`, value: Math.round(installs).toLocaleString('he-IL'), sub: `נטו ${net >= 0 ? '+' : ''}${Math.round(net).toLocaleString('he-IL')} · ${freshnessSub(latestDateOf('installs', 'uninstalls'))}`, color: '#3b82f6' } : null,
     ].filter(Boolean);
     kpiEl.innerHTML = kpis.length
       ? kpis.map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="value" style="font-size:1.4rem;color:${k.color}">${k.value}</div>${k.sub ? `<div class="sub">${k.sub}</div>` : ''}</div>`).join('')
@@ -751,7 +785,7 @@ async function loadWatchdog(sb, since30) {
   if (wdKpiEl) {
     wdKpiEl.innerHTML = [
       { label: '🔁 איתחולים (סה"כ)', value: wdTotal.toLocaleString(), sub: `${enabledTotal.toLocaleString()} הפעלות`, color: '#f59e0b' },
-      { label: '📉 watchdog לכל 100', value: `${wdAvgPer100}`, sub: 'ממוצע 30 יום', color: wdAvgPer100 >= 12 ? '#ef4444' : wdAvgPer100 >= 6 ? '#f59e0b' : '#10b981' },
+      { label: '📉 watchdog לכל 100', value: `${wdAvgPer100}`, sub: `ממוצע (${dashboardPeriodLabel()})`, color: wdAvgPer100 >= 12 ? '#ef4444' : wdAvgPer100 >= 6 ? '#f59e0b' : '#10b981' },
       { label: '❌ כשלי איתחול לכל 100', value: `${failAvgPer100}`, sub: `${wdFailTotal.toLocaleString()} כשלים`, color: failAvgPer100 >= 3 ? '#ef4444' : failAvgPer100 >= 1 ? '#f59e0b' : '#10b981' },
       { label: '📌 יום שיא watchdog/100', value: peakIdx >= 0 ? `${wdPer100[peakIdx]}` : '—', sub: peakIdx >= 0 ? labels[peakIdx] : 'אין נתון', color: '#94a3b8' },
     ].map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="value" style="font-size:1.4rem;color:${k.color}">${k.value}</div><div class="sub">${k.sub}</div></div>`).join('');

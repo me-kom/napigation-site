@@ -1,7 +1,7 @@
 (function () {
   // Dashboard access is a real Supabase Auth session for an approved user
   // (dashboard_approvers, checked server-side by dashboard_access_allowed).
-  // The old shared-password + localStorage flag is gone: it never gated the
+  // The old shared-password browser flag is gone: it never gated the
   // data, which was readable with the public anon key.
   const DASHBOARD_CLIENT = window.supabase.createClient(
     window.DASHBOARD_SUPABASE_URL,
